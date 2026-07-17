@@ -1,0 +1,106 @@
+<section class="mc-chat" data-chat-endpoint="{% url 'chatbot:reply' %}">
+    <button class="mc-chat-toggle" type="button" aria-expanded="false" aria-controls="mcChatPanel" title="Ask MyClass">
+        <i class="fas fa-comment-dots" aria-hidden="true"></i>
+        <span class="mc-chat-toggle-label">Ask MyClass</span>
+    </button>
+
+    <div class="mc-chat-panel" id="mcChatPanel" role="dialog" aria-label="MyClass chat assistant" aria-hidden="true">
+        <div class="mc-chat-header">
+            <div class="mc-chat-identity">
+                <span class="mc-chat-avatar"><i class="fas fa-robot" aria-hidden="true"></i></span>
+                <span><strong>MyClass Assistant</strong><small>Course questions and quick help</small></span>
+            </div>
+            <button class="mc-chat-close" type="button" aria-label="Close chat" title="Close chat"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        </div>
+
+        <div class="mc-chat-messages" aria-live="polite">
+            <div class="mc-chat-message is-bot">Hi, I can help you find a course or answer a quick question.</div>
+        </div>
+
+        <div class="mc-chat-prompts" aria-label="Suggested questions">
+            <button type="button" data-chat-message="Which course should a beginner start with?">Beginner course</button>
+            <button type="button" data-chat-message="Do you have live classes?">Live classes</button>
+            <button type="button" data-chat-message="How does pricing work?">Pricing</button>
+        </div>
+
+        <form class="mc-chat-form">
+            {% csrf_token %}
+            <label class="sr-only" for="mcChatInput">Ask a question</label>
+            <input id="mcChatInput" name="message" type="text" maxlength="500" placeholder="Ask about courses..." autocomplete="off" required>
+            <button type="submit" aria-label="Send message" title="Send message"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+        </form>
+    </div>
+</section>
+
+<script>
+(() => {
+    const widget = document.querySelector('.mc-chat');
+    if (!widget) return;
+    if (widget.dataset.chatInitialized === 'true') return;
+    widget.dataset.chatInitialized = 'true';
+
+    const toggle = widget.querySelector('.mc-chat-toggle');
+    const panel = widget.querySelector('.mc-chat-panel');
+    const close = widget.querySelector('.mc-chat-close');
+    const form = widget.querySelector('.mc-chat-form');
+    const input = widget.querySelector('input[name="message"]');
+    const messages = widget.querySelector('.mc-chat-messages');
+    const prompts = widget.querySelectorAll('[data-chat-message]');
+    const endpoint = widget.dataset.chatEndpoint;
+    const csrfToken = widget.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    const setOpen = (isOpen) => {
+        widget.classList.toggle('is-open', isOpen);
+        toggle.setAttribute('aria-expanded', String(isOpen));
+        panel.setAttribute('aria-hidden', String(!isOpen));
+        if (isOpen) input.focus();
+    };
+
+    const appendMessage = (text, role) => {
+        const message = document.createElement('div');
+        message.className = `mc-chat-message is-${role}`;
+        message.textContent = text;
+        messages.append(message);
+        messages.scrollTop = messages.scrollHeight;
+    };
+
+    const sendMessage = async (message) => {
+        const question = message.trim();
+        if (!question) return;
+
+        appendMessage(question, 'user');
+        input.value = '';
+        input.disabled = true;
+
+        try {
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ message: question })
+            });
+            const payload = await response.json();
+            appendMessage(payload.reply || payload.error || 'I could not answer that just now. Please try again.', 'bot');
+        } catch (error) {
+            appendMessage('I could not connect just now. Please try again or use the enquiry form below.', 'bot');
+        } finally {
+            input.disabled = false;
+            input.focus();
+        }
+    };
+
+    toggle.addEventListener('click', () => setOpen(!widget.classList.contains('is-open')));
+    close.addEventListener('click', () => setOpen(false));
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        sendMessage(input.value);
+    });
+    prompts.forEach((prompt) => prompt.addEventListener('click', () => sendMessage(prompt.dataset.chatMessage)));
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && widget.classList.contains('is-open')) setOpen(false);
+    });
+})();
+</script>

@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Batches &amp; Explore - MyClass{% endblock %}
+{% block meta_description %}Explore MyClass live online batches, cohort schedules, individual courses, and specialized coding tools.{% endblock %}
+{% block canonical_url %}https://myclass.live/batches-and-explore/{% endblock %}
+{% block og_url %}https://myclass.live/batches-and-explore/{% endblock %}
+{% block og_title %}Batches &amp; Explore - MyClass{% endblock %}
+
+{% block head %}
+<style>
+.pricing-toggle { display:flex;align-items:center;gap:.75rem;justify-content:center;margin-bottom:2.5rem; }
+.toggle-label { font-weight:600;font-size:.9375rem;color:#64748b; }
+.toggle-label.active { color:#0f172a; }
+.mc-toggle-switch { position:relative;width:3rem;height:1.625rem;background:#e2e8f0;border-radius:999px;cursor:pointer;transition:background .2s; }
+.mc-toggle-switch.on { background:#1e40af; }
+.mc-toggle-switch::after { content:'';position:absolute;top:.25rem;left:.25rem;width:1.125rem;height:1.125rem;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2); }
+.mc-toggle-switch.on::after { transform:translateX(1.375rem); }
+
+/* Tab specific styling to ensure nice solid transitions */
+.mc-tabs {
+  display: inline-flex;
+  background: var(--mc-slate-100);
+  padding: 0.375rem;
+  border-radius: var(--mc-radius);
+  border: 1px solid var(--mc-slate-200);
+}
+.mc-tab {
+  padding: 0.625rem 1.75rem;
+  border-radius: var(--mc-radius-sm);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--mc-slate-500);
+  transition: all 0.2s ease;
+}
+.mc-tab.active {
+  background: #fff;
+  color: var(--mc-blue);
+  box-shadow: var(--mc-shadow-sm);
+}
+</style>
+{% endblock head %}
+
+{% block content %}
+
+<main class="code-page">
+    <section class="code-hero" style="padding-bottom:4.5rem; background-color: var(--code-canvas); border-bottom: 1px solid var(--code-line);">
+        <div class="mc-container" style="text-align:center;">
+            <span class="code-eyebrow" style="border: 1px solid var(--mc-blue-100); background-color: #fff;"><span class="code-eyebrow-dot" style="background-color: var(--mc-blue);"></span> Program Catalog</span>
+            <h1 class="code-title" style="max-width:850px;margin-left:auto;margin-right:auto;">Batches &amp; Explore</h1>
+            <p class="code-lead" style="margin-left:auto;margin-right:auto;color:var(--code-muted);">Find a structured live cohort batch or explore individual specialized courses and tools to build your next coding project.</p>
+        </div>
+    </section>
+
+    <div data-tab-group="catalog">
+        <!-- Tab Switcher -->
+        <div style="display:flex; justify-content:center; margin-top: 3.5rem; margin-bottom: 1rem;">
+            <div class="mc-tabs">
+                <button class="mc-tab active" data-tab="batches">Bundled Plans</button>
+                <button class="mc-tab" data-tab="explore">Explore Courses</button>
+            </div>
+        </div>
+
+        <!-- ── Batches Section (bundled_plans) ── -->
+        <section class="code-section" data-tab-content="batches" style="padding: 3rem 0 5rem;">
+            <div class="mc-container">
+                <div class="code-section-heading" style="text-align: center; margin-bottom: 3.5rem;">
+                    <span class="code-kicker" style="color: var(--mc-blue); font-weight: 700; text-transform: uppercase;">Bundled Plans</span>
+                    <h2 class="code-section-title" style="font-size: 2rem; margin-top: 0.5rem;">Bundle the skills that belong together.</h2>
+                    <p class="code-section-copy" style="max-width: 650px; margin: 0.75rem auto 0; color: var(--code-muted);">Structured group learning paths led by experienced mentors. Each batch includes scheduled classes, assignments, and cohort projects.</p>
+                </div>
+                <div class="code-course-grid">
+                    {% for plan in bundled_plans %}
+                    <article class="code-course-card" style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); transition: transform 0.2s, box-shadow 0.2s;">
+                        <div class="code-course-top" style="border-bottom: 1px solid var(--code-line); padding: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; min-height: unset; height: auto; border-top-left-radius: var(--mc-radius); border-top-right-radius: var(--mc-radius);">
+                            {% if plan.thumbnail %}
+                                <img src="{{ plan.thumbnail.url }}" alt="{{ plan.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% elif plan.image %}
+                                <img src="{{ plan.image.url }}" alt="{{ plan.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                                <div class="code-course-mark" style="color: var(--mc-blue); font-size: 1.25rem;"><i class="fas fa-box-open"></i></div>
+                            {% endif %}
+                        </div>
+                        <div class="code-course-body" style="padding: 2rem 1.75rem;">
+                            <span class="code-course-label" style="font-size: 0.75rem; font-weight: 700; color: var(--mc-blue); text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: 0.75rem;">{{ plan.get_plan_type_display }} learning plan{% if plan.is_popular %} - popular{% endif %}</span>
+                            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark); margin: 0 0 0.75rem;">{{ plan.name }}</h3>
+                            <p style="color: var(--code-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem;">{{ plan.short_description|default:plan.description|truncatechars:140 }}</p>
+                            <div class="code-course-meta" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; border-top: 1px solid var(--code-line); padding-top: 1.25rem;">
+                                <span style="font-size: 0.85rem; color: var(--mc-slate-700); display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-layer-group" style="color: var(--mc-blue); width: 1.25rem;"></i> Curated course bundle</span>
+                                <span style="font-size: 0.85rem; color: var(--mc-slate-700); display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-clock" style="color: var(--mc-blue); width: 1.25rem;"></i> {{ plan.validity_days }} days access</span>
+                            </div>
+                            <div class="code-course-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--code-line); padding-top: 1.25rem;">
+                                <div>
+                                    <span class="code-course-price" style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark);">INR {{ plan.selling_price }}</span>
+                                    {% if plan.original_price %}
+                                    <br><span class="code-price-note" style="font-size: 0.75rem; color: var(--code-muted);">Regular price INR {{ plan.original_price }}</span>
+                                    {% endif %}
+                                </div>
+                                <a href="{% url 'checkout:checkout_view' type='bundle' slug=plan.slug %}" class="mc-btn mc-btn-primary mc-btn-sm" style="background-color: var(--mc-blue); color: #fff; border: none; font-weight: 700; transition: background-color 0.2s;">Choose plan</a>
+                            </div>
+                        </div>
+                    </article>
+                    {% empty %}
+                    <div class="code-empty" style="grid-column:1 / -1; text-align: center; padding: 4rem 2rem; border: 1px dashed var(--code-line); border-radius: var(--mc-radius);">
+                        <h3 style="font-weight: 700; color: var(--mc-dark);">Learning plans will appear here soon.</h3>
+                        <p style="color: var(--code-muted); margin-bottom: 1.5rem;">Individual classes are the best way to start while new bundles are being assembled.</p>
+                        <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-secondary">Contact Advisor</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Explore Section (products) ── -->
+        <section class="code-section" data-tab-content="explore" style="padding: 3rem 0 5rem; display:none;">
+            <div class="mc-container">
+                <div class="code-section-heading" style="text-align: center; margin-bottom: 3.5rem;">
+                    <span class="code-kicker" style="color: var(--mc-orange); font-weight: 700; text-transform: uppercase;">Explore Courses</span>
+                    <h2 class="code-section-title" style="font-size: 2rem; margin-top: 0.5rem;">Target the skills you want to use.</h2>
+                    <p class="code-section-copy" style="max-width: 650px; margin: 0.75rem auto 0; color: var(--code-muted);">Practical courses focusing on key languages and frameworks. Learn with live cohorts, practical exercises, and targeted tools.</p>
+                </div>
+                <div class="code-course-grid">
+                    {% for product in products %}
+                    <article class="code-course-card" style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); transition: transform 0.2s, box-shadow 0.2s;">
+                        <div class="code-course-top" style="border-bottom: 1px solid var(--code-line); padding: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; min-height: unset; height: auto; border-top-left-radius: var(--mc-radius); border-top-right-radius: var(--mc-radius);">
+                            {% if product.thumbnail %}
+                                <img src="{{ product.thumbnail.url }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% elif product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                                <div class="code-course-mark" style="color: var(--mc-orange); font-size: 1.25rem;"><i class="fas fa-laptop-code"></i></div>
+                            {% endif %}
+                        </div>
+                        <div class="code-course-body" style="padding: 2rem 1.75rem;">
+                            <span class="code-course-label" style="font-size: 0.75rem; font-weight: 700; color: var(--mc-orange); text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: 0.75rem;">{{ product.category.name|default:"Coding course" }}</span>
+                            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark); margin: 0 0 0.75rem;">{{ product.name }}</h3>
+                            <p style="color: var(--code-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem;">{{ product.short_description|default:product.description|truncatechars:140 }}</p>
+                            <div class="code-course-meta" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; border-top: 1px solid var(--code-line); padding-top: 1.25rem;">
+                                <span style="font-size: 0.85rem; color: var(--mc-slate-700); display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-clock" style="color: var(--mc-orange); width: 1.25rem;"></i> {{ product.validity_days }} days access</span>
+                                <span style="font-size: 0.85rem; color: var(--mc-slate-700); display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-code" style="color: var(--mc-orange); width: 1.25rem;"></i> Hands-on learning</span>
+                            </div>
+                            <div class="code-course-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--code-line); padding-top: 1.25rem;">
+                                <div>
+                                    <span class="code-course-price" style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark);">INR {{ product.base_price }}</span>
+                                    <br><span class="code-price-note" style="font-size: 0.75rem; color: var(--code-muted);">Course access included</span>
+                                </div>
+                                <a href="{% url 'checkout:checkout_view' type='product' slug=product.slug %}" class="mc-btn mc-btn-primary mc-btn-sm" style="background-color: var(--mc-orange); color: #fff; border: none; font-weight: 700; transition: background-color 0.2s;">Enroll</a>
+                            </div>
+                        </div>
+                    </article>
+                    {% empty %}
+                    <div class="code-empty" style="grid-column:1 / -1; text-align: center; padding: 4rem 2rem; border: 1px dashed var(--code-line); border-radius: var(--mc-radius);">
+                        <h3 style="font-weight: 700; color: var(--mc-dark);">Our next coding classes are coming soon.</h3>
+                        <p style="color: var(--code-muted); margin-bottom: 1.5rem;">Reach out with the skill you want to learn and we will help you plan your starting point.</p>
+                        <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-primary">Contact MyClass</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="code-section" style="border-top: 1px solid var(--code-line); padding: 5rem 0;">
+        <div class="mc-container">
+            <div class="code-section-heading" style="text-align: center; margin-bottom: 3.5rem;">
+                <span class="code-kicker" style="color: var(--mc-blue); font-weight: 700; text-transform: uppercase;">Inside a MyClass course</span>
+                <h2 class="code-section-title" style="font-size: 2rem; margin-top: 0.5rem;">Designed to help you keep moving.</h2>
+                <p class="code-section-copy" style="max-width: 650px; margin: 0.75rem auto 0; color: var(--code-muted);">Good learning has momentum. The experience is structured to keep concepts, code, and your own goals connected.</p>
+            </div>
+            <div class="code-principle-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+                <article class="code-principle" style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2.5rem 2rem;">
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--mc-dark); margin-bottom: 0.75rem;">Clear progression</h3>
+                    <p style="color: var(--code-muted); font-size: 0.95rem; line-height: 1.6;">Lessons build in a useful order so you can understand the reason behind every new concept.</p>
+                </article>
+                <article class="code-principle" style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2.5rem 2rem;">
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--mc-dark); margin-bottom: 0.75rem;">Practice with purpose</h3>
+                    <p style="color: var(--code-muted); font-size: 0.95rem; line-height: 1.6;">Exercises and projects turn course material into code you can revisit, improve, and share.</p>
+                </article>
+                <article class="code-principle" style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2.5rem 2rem;">
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--mc-dark); margin-bottom: 0.75rem;">Help when stuck</h3>
+                    <p style="color: var(--code-muted); font-size: 0.95rem; line-height: 1.6;">Use live interaction and recorded learning to revisit difficult parts without losing your place.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="code-cta" style="padding: 5rem 0; background-color: var(--mc-dark);">
+        <div class="mc-container">
+            <div class="code-cta-inner" style="background-color: var(--mc-dark-2); border: 1px solid var(--mc-slate-700); border-radius: var(--mc-radius-lg); padding: 3rem 2.5rem; display: flex; flex-direction: column; gap: 1.5rem; align-items: center; text-align: center;">
+                <h2 style="color: #fff; font-size: 1.75rem; font-weight: 800; margin: 0;">Not sure where to begin?</h2>
+                <p style="color: var(--mc-slate-400); max-width: 600px; margin: 0; font-size: 1rem; line-height: 1.6;">Tell us your goal, your current experience, and how you like to learn. We will help you choose a sensible first course.</p>
+                <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-white mc-btn-lg" style="background-color: #fff; color: var(--mc-dark); font-weight: 700; border: none; transition: background-color 0.2s;">Talk to an advisor <i class="fas fa-arrow-right" style="margin-left: 0.5rem;"></i></a>
+            </div>
+        </div>
+    </section>
+</main>
+
+{% endblock content %}

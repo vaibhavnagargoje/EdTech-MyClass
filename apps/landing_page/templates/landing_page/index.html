@@ -1,0 +1,913 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}MyClass - Live Coding Classes and Project-Based Learning{% endblock %}
+
+{% block meta_description %}Learn programming through live coding classes, practical projects, structured learning paths, and mentor support at MyClass.{% endblock %}
+
+{% block meta_keywords %}live coding classes, programming courses, web development classes, Python course, JavaScript course, coding projects{% endblock %}
+
+{% block canonical_url %}https://myclass.live/{% endblock %}
+{% block og_url %}https://myclass.live/{% endblock %}
+{% block og_title %}MyClass - Learn to Code Through Live Classes and Projects{% endblock %}
+{% block og_description %}Practical, mentor-led coding classes for learners who want to build real software.{% endblock %}
+
+{% block head %}
+{% comment %}
+<style>
+/* ── Page-specific overrides ── */
+.hero-top { padding-top: 7rem; } /* nav + announce bar offset */
+@media(max-width:767px){ .hero-top { padding-top: 6.5rem; } }
+
+.exam-icon-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: .75rem;
+}
+.exam-pill {
+    display: flex; align-items: center; justify-content: center; gap: .5rem;
+    padding: .625rem 1rem; border-radius: 999px; font-size: .875rem; font-weight: 700;
+    cursor: pointer; border: 1.5px solid; transition: all .2s;
+}
+.ep-neet { background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; }
+.ep-neet:hover,.ep-neet.active { background:#1e40af; color:#fff; border-color:#1e40af; }
+.ep-jee  { background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe; }
+.ep-jee:hover,.ep-jee.active  { background:#7c3aed; color:#fff; border-color:#7c3aed; }
+.ep-cet  { background:#ecfdf5; color:#047857; border-color:#a7f3d0; }
+.ep-cet:hover,.ep-cet.active  { background:#059669; color:#fff; border-color:#059669; }
+
+.mc-result-avatar {
+    width: 3rem; height: 3rem; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.25rem; font-weight: 800; color: #fff;
+}
+.process-line {
+    position: absolute; top: 1.5rem; left: calc(50% + 1.5rem); right: calc(-50% + 1.5rem);
+    height: 2px; background: linear-gradient(90deg,#bfdbfe,#fed7aa);
+}
+@media(max-width:767px){ .process-line { display:none; } }
+</style>
+{% endcomment %}
+{% endblock head %}
+
+{% block content %}
+
+<main class="code-page">
+    <section class="code-hero">
+        <div class="mc-container">
+            <div class="code-hero-grid">
+                <div>
+                    <span class="code-eyebrow"><span class="code-eyebrow-dot"></span> Live coding classes for practical learners</span>
+                    <h1 class="code-title">Learn to code.<br>Build a <span class="code-title-accent">future you can show.</span></h1>
+                    <p class="code-lead">Move from first line of code to finished projects with clear lessons, live problem-solving, and the kind of practice that makes concepts stick.</p>
+                    <div class="code-actions">
+                        <a href="{% url 'landing_page:batches_and_explore' %}" class="mc-btn mc-btn-primary mc-btn-lg"><i class="fas fa-code"></i> Explore courses</a>
+                        <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-secondary mc-btn-lg"><i class="fas fa-message"></i> Ask a question</a>
+                    </div>
+                    <div class="code-note">
+                        <span><i class="fas fa-circle-check"></i> Beginner-friendly paths</span>
+                        <span><i class="fas fa-circle-check"></i> Live and recorded learning</span>
+                        <span><i class="fas fa-circle-check"></i> Project-focused practice</span>
+                    </div>
+                </div>
+
+                <div class="code-window" aria-label="Example code editor">
+                    <div class="code-window-top">
+                        <span class="code-window-dot"></span><span class="code-window-dot"></span><span class="code-window-dot"></span>
+                        <span class="code-window-file">portfolio.py</span>
+                    </div>
+                    <pre><span class="code-comment"># Start small. Build something real.</span>
+<span class="code-keyword">class</span> <span class="code-function">Builder</span>:
+    <span class="code-keyword">def</span> <span class="code-function">__init__</span>(self, idea):
+        self.idea = idea
+        self.skills = []
+
+    <span class="code-keyword">def</span> <span class="code-function">deploy_production_app</span>(self, idea):
+        <span class="code-keyword">for</span> tool <span class="code-keyword">in</span> self.ai_tools:
+            self.code_faster(tool)
+        <span class="code-keyword">return</span> f<span class="code-string">"{idea} live on cloud! 🚀"</span>
+
+<span class="code-function">AICodingAgent</span>().deploy_production_app(<span class="code-string">"My Next AI SaaS"</span>)</pre>
+                    <div class="code-status-bar"><span><i class="fas fa-code-branch"></i> main</span><span class="code-status-live"><i class="fas fa-circle"></i> Deployment complete</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="code-trust-band" aria-label="Learning benefits">
+        <div class="mc-container">
+            <ul class="code-trust-list">
+                <li><i class="fas fa-video"></i> Interactive live sessions</li>
+                <li><i class="fas fa-folder-open"></i> Portfolio-ready projects</li>
+                <li><i class="fas fa-comments"></i> Doubt-clearing support</li>
+                <li><i class="fas fa-arrow-trend-up"></i> Progress at your pace</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="code-section" id="paths">
+        <div class="mc-container">
+            <div class="code-section-heading">
+                <div>
+                    <span class="code-kicker">Choose a direction</span>
+                    <h2 class="code-section-title">A starting point for every kind of builder.</h2>
+                </div>
+                <p class="code-section-copy">Each path turns the basics into visible work. Pick a goal, learn the core tools, then make something you can confidently share.</p>
+            </div>
+            <div class="code-path-grid">
+                <article class="code-path">
+                    <div class="code-path-icon"><i class="fas fa-terminal"></i></div>
+                    <h3>C/C++ &amp; Data Structures</h3>
+                    <p>Master core programming logic, algorithms, memory management, pointers, and competitive programming foundations.</p>
+                </article>
+                <article class="code-path">
+                    <div class="code-path-icon"><i class="fas fa-cubes"></i></div>
+                    <h3>Java Full Stack</h3>
+                    <p>Build enterprise-grade web applications using Java, Spring Boot, Hibernate, SQL databases, and microservices.</p>
+                </article>
+                <article class="code-path">
+                    <div class="code-path-icon"><i class="fab fa-python"></i></div>
+                    <h3>Python Full Stack</h3>
+                    <p>Develop rapid web applications, REST APIs, AI features, and backend servers using Python, Django, FastAPI, and React.</p>
+                </article>
+                <article class="code-path">
+                    <div class="code-path-icon"><i class="fas fa-brain"></i></div>
+                    <h3>AI Apps &amp; DevOps</h3>
+                    <p>Build apps with AI models using co-pilots (Antigravity, Codex, Grok, AI Studio), and deploy them with Docker, CI/CD, and Cloud.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="code-section code-section-soft" id="courses">
+        <div class="mc-container">
+            <div class="code-section-heading">
+                <div>
+                    <span class="code-kicker">Featured classes</span>
+                    <h2 class="code-section-title">Learn the skills you want to use.</h2>
+                </div>
+                <p class="code-section-copy">Courses are organised around the work you will do, not a wall of disconnected videos. Explore the current cohorts and enroll when you are ready.</p>
+            </div>
+            <div class="code-course-grid">
+                {% for plan in bundled_plans %}
+                <article class="code-course-card">
+                    <div class="code-course-top" style="padding: 0; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; min-height: unset; height: auto;">
+                        {% if plan.thumbnail %}
+                            <img src="{{ plan.thumbnail.url }}" alt="{{ plan.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% elif plan.image %}
+                            <img src="{{ plan.image.url }}" alt="{{ plan.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <div class="code-course-mark" style="color: var(--mc-blue);"><i class="fas fa-box-open"></i></div>
+                        {% endif %}
+                    </div>
+                    <div class="code-course-body">
+                        <span class="code-course-label">{{ plan.get_plan_type_display }} learning plan</span>
+                        <h3>{{ plan.name }}</h3>
+                        <p>{{ plan.short_description|default:plan.description|truncatechars:125 }}</p>
+                        <div class="code-course-meta">
+                            <span><i class="fas fa-clock"></i> {{ plan.validity_days }} days access</span>
+                            <span><i class="fas fa-layer-group"></i> Curated bundle</span>
+                        </div>
+                        <div class="code-course-footer">
+                            <div><span class="code-course-price">INR {{ plan.selling_price }}</span><br><span class="code-price-note">Curated plan access</span></div>
+                            <a href="{% url 'checkout:checkout_view' type='bundle' slug=plan.slug %}" class="mc-btn mc-btn-primary mc-btn-sm" aria-label="Choose {{ plan.name }}">Choose plan</a>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+
+                {% for product in products %}
+                <article class="code-course-card">
+                    <div class="code-course-top" style="padding: 0; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; min-height: unset; height: auto;">
+                        {% if product.thumbnail %}
+                            <img src="{{ product.thumbnail.url }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% elif product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <div class="code-course-mark"><i class="fas fa-code"></i></div>
+                        {% endif %}
+                    </div>
+                    <div class="code-course-body">
+                        <span class="code-course-label">{{ product.category.name|default:"Coding course" }}</span>
+                        <h3>{{ product.name }}</h3>
+                        <p>{{ product.short_description|default:product.description|truncatechars:125 }}</p>
+                        <div class="code-course-meta">
+                            <span><i class="fas fa-clock"></i> {{ product.validity_days }} days access</span>
+                            <span><i class="fas fa-laptop-code"></i> Project practice</span>
+                        </div>
+                        <div class="code-course-footer">
+                            <div><span class="code-course-price">INR {{ product.base_price }}</span><br><span class="code-price-note">Course access included</span></div>
+                            <a href="{% url 'checkout:checkout_view' type='product' slug=product.slug %}" class="mc-btn mc-btn-primary mc-btn-sm" aria-label="Enroll in {{ product.name }}">Enroll</a>
+                        </div>
+                    </div>
+                </article>
+                {% empty %}
+                {% if not bundled_plans %}
+                <div class="code-empty" style="grid-column:1 / -1;">
+                    <h3>New coding cohorts are being prepared.</h3>
+                    <p>Tell us what you want to learn and we will help you choose the right starting point.</p>
+                    <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-primary">Ask about upcoming classes</a>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            <div style="margin-top:2rem;text-align:center;"><a href="{% url 'landing_page:batches_and_explore' %}" class="mc-btn mc-btn-secondary">View all courses <i class="fas fa-arrow-right"></i></a></div>
+        </div>
+    </section>
+
+    <section class="code-section code-section-ink" id="learning">
+        <div class="mc-container">
+            <div class="code-section-heading">
+                <div>
+                    <span class="code-kicker">A better learning rhythm</span>
+                    <h2 class="code-section-title">Less passive watching. More building.</h2>
+                </div>
+                <p class="code-section-copy">Our class structure keeps you moving between logic syntax, full-stack programming, AI engineering, and DevOps cloud deployment.</p>
+            </div>
+            <div class="code-learning-grid">
+                <article class="code-learning-step"><span class="code-learning-step-number">01</span><h3>Solve</h3><p>Build strong algorithmic problem-solving foundations in C/C++, Java, or Python data structures.</p></article>
+                <article class="code-learning-step"><span class="code-learning-step-number">02</span><h3>Develop</h3><p>Code end-to-end database-connected web applications and create interactive modern frontends.</p></article>
+                <article class="code-learning-step"><span class="code-learning-step-number">03</span><h3>AI Assist</h3><p>Integrate AI models and leverage advanced coding co-pilots (Antigravity, Codex, Grok, AI Studio) to develop products.</p></article>
+                <article class="code-learning-step"><span class="code-learning-step-number">04</span><h3>Deploy</h3><p>Learn DevOps: package apps in Docker containers, build CI/CD pipelines, and deploy live on cloud platforms.</p></article>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="code-cta">
+        <div class="mc-container"><div class="code-cta-inner"><div><h2>Ready to turn curiosity into code?</h2><p>Browse the current classes and choose the path that fits what you want to create.</p></div><a href="{% url 'landing_page:batches_and_explore' %}" class="mc-btn mc-btn-white mc-btn-lg">Browse classes <i class="fas fa-arrow-right"></i></a></div></div>
+    </section>
+</main>
+
+{% comment %}
+
+<!-- ═══════════════════════════════════════════════════════════
+     HERO SECTION
+═══════════════════════════════════════════════════════════ -->
+<section class="mc-bg-hero hero-top" style="padding-bottom:4rem;position:relative;overflow:hidden;">
+    <!-- Background blobs -->
+    <div class="mc-hero-blob mc-hero-blob-1"></div>
+    <div class="mc-hero-blob mc-hero-blob-2"></div>
+    <div class="mc-hero-blob mc-hero-blob-3"></div>
+
+    <div class="mc-container">
+        <div style="display:grid;grid-template-columns:1fr;gap:3rem;align-items:center;" class="lg-grid-2-col">
+
+            <!-- Left: Copy -->
+            <div class="mc-reveal-left" style="max-width:600px;">
+                <div style="margin-bottom:1.25rem;">
+                    <span class="mc-label mc-label-org">
+                        <span style="width:.5rem;height:.5rem;background:#10b981;border-radius:50%;display:inline-block;animation:pulse 2s infinite;"></span>
+                        🏆 India's #1 Coaching Platform
+                    </span>
+                </div>
+
+                <h1 class="mc-heading-xl" style="margin-bottom:1.25rem;color:#0f172a;">
+                    Crack <span class="mc-text-gradient">NEET, JEE</span><br>
+                    &amp; MHT-CET with<br>
+                    <span style="color:#f97316;">Expert Coaches</span>
+                </h1>
+
+                <p style="font-size:1.0625rem;color:#475569;line-height:1.75;margin-bottom:2rem;max-width:480px;">
+                    Live online batches, recorded lectures, doubt solving, and AI-powered tools — everything you need to secure your dream college seat.
+                </p>
+
+                <!-- Feature mini-grid -->
+                <div class="exam-icon-grid" style="margin-bottom:2rem;max-width:380px;">
+                    <div style="display:flex;align-items:center;gap:.5rem;padding:.625rem .875rem;background:#fff;border-radius:.75rem;border:1px solid #e2e8f0;font-size:.8125rem;font-weight:600;color:#334155;">
+                        <i class="fas fa-video" style="color:#1e40af;"></i> Live Batches
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.5rem;padding:.625rem .875rem;background:#fff;border-radius:.75rem;border:1px solid #e2e8f0;font-size:.8125rem;font-weight:600;color:#334155;">
+                        <i class="fas fa-chalkboard-user" style="color:#f97316;"></i> Top Faculty
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.5rem;padding:.625rem .875rem;background:#fff;border-radius:.75rem;border:1px solid #e2e8f0;font-size:.8125rem;font-weight:600;color:#334155;">
+                        <i class="fas fa-brain" style="color:#7c3aed;"></i> AI Tools
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.5rem;padding:.625rem .875rem;background:#fff;border-radius:.75rem;border:1px solid #e2e8f0;font-size:.8125rem;font-weight:600;color:#334155;">
+                        <i class="fas fa-clipboard-check" style="color:#059669;"></i> Test Series
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.5rem;padding:.625rem .875rem;background:#fff;border-radius:.75rem;border:1px solid #e2e8f0;font-size:.8125rem;font-weight:600;color:#334155;">
+                        <i class="fas fa-headset" style="color:#f43f5e;"></i> 24/7 Doubt
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.5rem;padding:.625rem .875rem;background:#fff;border-radius:.75rem;border:1px solid #e2e8f0;font-size:.8125rem;font-weight:600;color:#334155;">
+                        <i class="fas fa-certificate" style="color:#1e40af;"></i> Cert. Results
+                    </div>
+                </div>
+
+                <!-- CTAs -->
+                <div style="display:flex;flex-wrap:wrap;gap:.875rem;align-items:center;margin-bottom:2rem;">
+                    <a href="{% url 'landing_page:tools_and_services' %}" class="mc-btn mc-btn-primary mc-btn-lg">
+                        <i class="fas fa-rocket"></i> Explore Courses
+                    </a>
+                    <a href="{% url 'landing_page:consultation_request' %}" class="mc-btn mc-btn-secondary mc-btn-lg">
+                        <i class="fas fa-headset"></i> Free Consultation
+                    </a>
+                </div>
+
+                <!-- Social proof -->
+                <div style="display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;">
+                    <div style="display:flex;align-items:center;gap:.625rem;">
+                        <div style="display:flex;">
+                            {% for i in "123" %}
+                            <div style="width:2rem;height:2rem;border-radius:50%;background:linear-gradient(135deg,{% if forloop.first %}#1e40af,#3b82f6{% elif forloop.last %}#7c3aed,#a78bfa{% else %}#f97316,#fbbf24{% endif %});border:2px solid #fff;margin-left:{% if not forloop.first %}-0.5rem{% else %}0{% endif %};"></div>
+                            {% endfor %}
+                        </div>
+                        <span style="font-size:.875rem;font-weight:600;color:#334155;">50k+ Students</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.375rem;">
+                        <div style="display:flex;gap:.125rem;color:#f59e0b;font-size:.875rem;">
+                            {% for i in "12345" %}<i class="fas fa-star"></i>{% endfor %}
+                        </div>
+                        <span style="font-size:.875rem;font-weight:600;color:#334155;">4.9 Rating</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.375rem;">
+                        <i class="fas fa-shield-check" style="color:#10b981;"></i>
+                        <span style="font-size:.875rem;font-weight:600;color:#334155;">95% Accuracy</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Dashboard Mockup Card -->
+            <div class="mc-reveal-right" style="display:flex;justify-content:center;align-items:center;">
+                <div style="position:relative;width:100%;max-width:420px;">
+                    <!-- Main card -->
+                    <div class="mc-card-glass mc-float" style="padding:1.75rem;box-shadow:0 24px 80px rgba(30,64,175,.18);">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+                            <div>
+                                <p style="font-size:.75rem;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:0;">Your Progress</p>
+                                <p style="font-size:1.5rem;font-weight:800;color:#0f172a;margin:.2rem 0 0;">NEET 2025</p>
+                            </div>
+                            <div style="width:3rem;height:3rem;background:linear-gradient(135deg,#1e40af,#f97316);border-radius:.875rem;display:flex;align-items:center;justify-content:center;">
+                                <i class="fas fa-bolt" style="color:#fff;font-size:1.25rem;"></i>
+                            </div>
+                        </div>
+
+                        <!-- Progress bars -->
+                        {% for sub in "Biology,Physics,Chemistry" %}
+                        <div style="margin-bottom:.875rem;">
+                            <div style="display:flex;justify-content:space-between;font-size:.8125rem;font-weight:600;margin-bottom:.3rem;">
+                                <span style="color:#334155;">{{ sub }}</span>
+                                <span style="color:{% if forloop.first %}#1e40af{% elif forloop.last %}#7c3aed{% else %}#f97316{% endif %};">{% if forloop.first %}87%{% elif forloop.last %}78%{% else %}83%{% endif %}</span>
+                            </div>
+                            <div style="height:.5rem;background:#f1f5f9;border-radius:999px;overflow:hidden;">
+                                <div style="height:100%;border-radius:999px;background:linear-gradient(90deg,{% if forloop.first %}#1e40af,#3b82f6{% elif forloop.last %}#7c3aed,#a78bfa{% else %}#f97316,#fbbf24{% endif %});width:{% if forloop.first %}87%{% elif forloop.last %}78%{% else %}83%{% endif %};"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <!-- Mini stats row -->
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid #f1f5f9;">
+                            <div style="text-align:center;">
+                                <p style="font-size:1.25rem;font-weight:800;color:#1e40af;margin:0;">142</p>
+                                <p style="font-size:.7rem;color:#94a3b8;font-weight:600;margin:.1rem 0 0;">Classes Done</p>
+                            </div>
+                            <div style="text-align:center;">
+                                <p style="font-size:1.25rem;font-weight:800;color:#f97316;margin:0;">36</p>
+                                <p style="font-size:.7rem;color:#94a3b8;font-weight:600;margin:.1rem 0 0;">Tests Taken</p>
+                            </div>
+                            <div style="text-align:center;">
+                                <p style="font-size:1.25rem;font-weight:800;color:#10b981;margin:0;">618</p>
+                                <p style="font-size:.7rem;color:#94a3b8;font-weight:600;margin:.1rem 0 0;">Rank Estimate</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Floating badge 1 -->
+                    <div class="mc-float-delay" style="position:absolute;top:-1rem;right:-1rem;background:#fff;border-radius:.875rem;padding:.75rem 1rem;box-shadow:0 8px 30px rgba(0,0,0,.12);display:flex;align-items:center;gap:.5rem;border:1px solid #f1f5f9;">
+                        <div style="width:2rem;height:2rem;background:#ecfdf5;border-radius:.5rem;display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-trophy" style="color:#10b981;font-size:.875rem;"></i>
+                        </div>
+                        <div>
+                            <p style="font-size:.7rem;color:#64748b;font-weight:600;margin:0;">All India Rank</p>
+                            <p style="font-size:.875rem;font-weight:800;color:#0f172a;margin:0;">AIR 618 🎉</p>
+                        </div>
+                    </div>
+
+                    <!-- Floating badge 2 -->
+                    <div class="mc-float" style="position:absolute;bottom:-1rem;left:-1rem;background:#fff;border-radius:.875rem;padding:.75rem 1rem;box-shadow:0 8px 30px rgba(0,0,0,.12);display:flex;align-items:center;gap:.5rem;border:1px solid #f1f5f9;">
+                        <div style="width:2rem;height:2rem;background:#fff7ed;border-radius:.5rem;display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-fire" style="color:#f97316;font-size:.875rem;"></i>
+                        </div>
+                        <div>
+                            <p style="font-size:.7rem;color:#64748b;font-weight:600;margin:0;">Live Now</p>
+                            <p style="font-size:.875rem;font-weight:800;color:#0f172a;margin:0;">428 Students Online</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     STATS BAR
+═══════════════════════════════════════════════════════════ -->
+<section style="background:#fff;border-bottom:1px solid #f1f5f9;padding:2.5rem 0;">
+    <div class="mc-container">
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;" class="md-grid-4-col">
+            <div class="mc-stat-card mc-reveal" style="border-left:4px solid #1e40af;">
+                <div class="mc-stat-number"><span class="mc-counter" data-target="50000">0</span><span class="mc-stat-suffix">+</span></div>
+                <div class="mc-stat-label">Students Enrolled</div>
+            </div>
+            <div class="mc-stat-card mc-reveal" style="border-left:4px solid #f97316;animation-delay:.1s;">
+                <div class="mc-stat-number"><span class="mc-counter" data-target="120">0</span><span class="mc-stat-suffix">+</span></div>
+                <div class="mc-stat-label">Live Batches</div>
+            </div>
+            <div class="mc-stat-card mc-reveal" style="border-left:4px solid #10b981;animation-delay:.2s;">
+                <div class="mc-stat-number"><span class="mc-counter" data-target="95">0</span><span class="mc-stat-suffix">%</span></div>
+                <div class="mc-stat-label">Prediction Accuracy</div>
+            </div>
+            <div class="mc-stat-card mc-reveal" style="border-left:4px solid #7c3aed;animation-delay:.3s;">
+                <div class="mc-stat-number"><span class="mc-counter" data-target="2500">0</span><span class="mc-stat-suffix">+</span></div>
+                <div class="mc-stat-label">College Database</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     EXAM BATCHES (Tab switcher)
+═══════════════════════════════════════════════════════════ -->
+<section class="mc-section" style="background:#f8fafc;">
+    <div class="mc-container">
+        <div style="text-align:center;margin-bottom:3rem;" class="mc-reveal">
+            <span class="mc-label mc-label-blue" style="margin-bottom:1rem;display:inline-flex;">Our Courses</span>
+            <h2 class="mc-heading-lg" style="margin-bottom:.875rem;">Choose Your <span class="mc-text-gradient">Exam Batch</span></h2>
+            <p style="color:#64748b;font-size:1.0625rem;max-width:520px;margin:0 auto;">Expert-curated batches for every exam. Live classes, recorded sessions, and personalised guidance.</p>
+        </div>
+
+        <!-- Exam Tabs -->
+        <div style="display:flex;justify-content:center;margin-bottom:2.5rem;" data-tab-group="exams">
+            <div class="mc-tabs">
+                <button class="mc-tab active" data-tab="neet">🩺 NEET</button>
+                <button class="mc-tab" data-tab="jee">⚙️ JEE</button>
+                <button class="mc-tab" data-tab="cet">📐 MHT-CET</button>
+            </div>
+        </div>
+
+        <!-- NEET Courses -->
+        <div data-tab-group="exams" data-tab-content="neet">
+            <div class="mc-grid-3">
+                {% for product in products %}
+                <div class="mc-course-card mc-reveal">
+                    <div class="mc-course-card-header">
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.875rem;">
+                            <span class="mc-badge-neet">NEET 2025</span>
+                            {% if product.is_featured %}<span style="background:#fff7ed;color:#f97316;font-size:.75rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;">⭐ Popular</span>{% endif %}
+                        </div>
+                        <h3 style="font-size:1.0625rem;font-weight:700;color:#0f172a;margin-bottom:.5rem;">{{ product.name }}</h3>
+                        <p style="font-size:.875rem;color:#64748b;line-height:1.6;margin-bottom:1rem;">{{ product.description|truncatechars:90 }}</p>
+                        <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+                            <span style="display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#64748b;"><i class="fas fa-video" style="color:#1e40af;"></i> Live Classes</span>
+                            <span style="display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#64748b;"><i class="fas fa-clock" style="color:#f97316;"></i> {{ product.duration|default:"6 Months" }}</span>
+                            <span style="display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#64748b;"><i class="fas fa-users" style="color:#10b981;"></i> Limited Seats</span>
+                        </div>
+                    </div>
+                    <div class="mc-course-card-body" style="border-top:1px solid #f1f5f9;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;">
+                            <div>
+                                <span class="mc-price-tag">₹{{ product.price }}</span>
+                                {% if product.original_price %}<span class="mc-price-original">₹{{ product.original_price }}</span>{% endif %}
+                            </div>
+                            <a href="{% url 'checkout:checkout_view' type='product' slug=product.slug %}" class="mc-btn mc-btn-primary mc-btn-sm">Enroll Now</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <!-- Placeholder cards when no products -->
+                {% for i in "123" %}
+                <div class="mc-course-card mc-reveal" style="animation-delay:{{ forloop.counter0 }}00ms">
+                    <div class="mc-course-card-header">
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.875rem;">
+                            <span class="mc-badge-neet">NEET 2025</span>
+                            {% if forloop.counter == 2 %}<span style="background:#fff7ed;color:#f97316;font-size:.75rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;">⭐ Popular</span>{% endif %}
+                        </div>
+                        <h3 style="font-size:1.0625rem;font-weight:700;color:#0f172a;margin-bottom:.5rem;">
+                            {% if forloop.first %}NEET Foundation Batch{% elif forloop.last %}NEET Crash Course{% else %}NEET Intensive Batch{% endif %}
+                        </h3>
+                        <p style="font-size:.875rem;color:#64748b;line-height:1.6;margin-bottom:1rem;">
+                            {% if forloop.first %}Complete preparation from basics to advanced with expert faculty and 200+ hours of live classes.{% elif forloop.last %}30-day power-packed revision for NEET with daily tests and doubt sessions.{% else %}6-month intensive preparation with topic-wise tests, live doubt solving & mock exams.{% endif %}
+                        </p>
+                        <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+                            <span style="display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#64748b;"><i class="fas fa-video" style="color:#1e40af;"></i> Live Classes</span>
+                            <span style="display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#64748b;"><i class="fas fa-clock" style="color:#f97316;"></i>{% if forloop.first %} 12 Months{% elif forloop.last %} 30 Days{% else %} 6 Months{% endif %}</span>
+                            <span style="display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#64748b;"><i class="fas fa-users" style="color:#10b981;"></i> Limited Seats</span>
+                        </div>
+                    </div>
+                    <div class="mc-course-card-body" style="border-top:1px solid #f1f5f9;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;">
+                            <div>
+                                <span class="mc-price-tag">₹{% if forloop.first %}14,999{% elif forloop.last %}3,999{% else %}9,999{% endif %}</span>
+                                <span class="mc-price-original">₹{% if forloop.first %}24,999{% elif forloop.last %}6,999{% else %}15,999{% endif %}</span>
+                                <span class="mc-price-off">{% if forloop.first %}40%{% elif forloop.last %}43%{% else %}37%{% endif %} OFF</span>
+                            </div>
+                            <a href="{% url 'landing_page:tools_and_services' %}" class="mc-btn mc-btn-primary mc-btn-sm">Enroll Now</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- JEE Courses -->
+        <div data-tab-group="exams" data-tab-content="jee" style="display:none;">
+            <div class="mc-grid-3">
+                {% for i in "123" %}
+                <div class="mc-course-card mc-reveal">
+                    <div class="mc-course-card-header">
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.875rem;">
+                            <span class="mc-badge-jee">JEE 2025</span>
+                            {% if forloop.counter == 2 %}<span style="background:#f5f3ff;color:#7c3aed;font-size:.75rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;">⭐ Bestseller</span>{% endif %}
+                        </div>
+                        <h3 style="font-size:1.0625rem;font-weight:700;color:#0f172a;margin-bottom:.5rem;">
+                            {% if forloop.first %}JEE Main Foundation{% elif forloop.last %}JEE Advanced Prep{% else %}JEE Main Crash Course{% endif %}
+                        </h3>
+                        <p style="font-size:.875rem;color:#64748b;line-height:1.6;margin-bottom:1rem;">
+                            {% if forloop.first %}Complete JEE Main preparation with PCM experts, 180+ live sessions and weekly mock tests.{% elif forloop.last %}Targeted preparation for JEE Advanced with IIT alumni mentors and concept deep-dives.{% else %}High-yield 45-day crash course with daily tests and formula revision sheets.{% endif %}
+                        </p>
+                        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+                            <span style="display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#64748b;"><i class="fas fa-video" style="color:#7c3aed;"></i> Live Classes</span>
+                            <span style="display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#64748b;"><i class="fas fa-clock" style="color:#f97316;"></i>{% if forloop.first %} 10 Months{% elif forloop.last %} 8 Months{% else %} 45 Days{% endif %}</span>
+                        </div>
+                    </div>
+                    <div class="mc-course-card-body" style="border-top:1px solid #f1f5f9;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;">
+                            <div>
+                                <span class="mc-price-tag">₹{% if forloop.first %}12,999{% elif forloop.last %}18,999{% else %}4,499{% endif %}</span>
+                                <span class="mc-price-original">₹{% if forloop.first %}20,999{% elif forloop.last %}29,999{% else %}7,999{% endif %}</span>
+                            </div>
+                            <a href="{% url 'landing_page:tools_and_services' %}" class="mc-btn mc-btn-primary mc-btn-sm">Enroll Now</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- MHT-CET Courses -->
+        <div data-tab-group="exams" data-tab-content="cet" style="display:none;">
+            <div class="mc-grid-3">
+                {% for i in "123" %}
+                <div class="mc-course-card mc-reveal">
+                    <div class="mc-course-card-header">
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.875rem;">
+                            <span class="mc-badge-cet">MHT-CET 2025</span>
+                        </div>
+                        <h3 style="font-size:1.0625rem;font-weight:700;color:#0f172a;margin-bottom:.5rem;">
+                            {% if forloop.first %}CET Complete Course{% elif forloop.last %}CET Quick Revision{% else %}CET PCM Booster{% endif %}
+                        </h3>
+                        <p style="font-size:.875rem;color:#64748b;line-height:1.6;margin-bottom:1rem;">
+                            {% if forloop.first %}Full syllabus preparation for MHT-CET with Maharashtra board experts, CAP round guidance included.{% elif forloop.last %}Last 30 days targeted revision with chapter-wise weightage analysis and mock tests.{% else %}Physics, Chemistry &amp; Maths booster batch covering highest-scoring topics.{% endif %}
+                        </p>
+                        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+                            <span style="display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#64748b;"><i class="fas fa-video" style="color:#059669;"></i> Live Classes</span>
+                            <span style="display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#64748b;"><i class="fas fa-clock" style="color:#f97316;"></i>{% if forloop.first %} 8 Months{% elif forloop.last %} 30 Days{% else %} 4 Months{% endif %}</span>
+                        </div>
+                    </div>
+                    <div class="mc-course-card-body" style="border-top:1px solid #f1f5f9;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;">
+                            <div>
+                                <span class="mc-price-tag">₹{% if forloop.first %}8,999{% elif forloop.last %}2,499{% else %}5,999{% endif %}</span>
+                                <span class="mc-price-original">₹{% if forloop.first %}14,999{% elif forloop.last %}3,999{% else %}9,999{% endif %}</span>
+                            </div>
+                            <a href="{% url 'landing_page:tools_and_services' %}" class="mc-btn mc-btn-primary mc-btn-sm">Enroll Now</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div style="text-align:center;margin-top:2.5rem;" class="mc-reveal">
+            <a href="{% url 'landing_page:tools_and_services' %}" class="mc-btn mc-btn-secondary">
+                View All Courses <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FREE AI TOOLS
+═══════════════════════════════════════════════════════════ -->
+<section class="mc-section mc-bg-mesh">
+    <div class="mc-container">
+        <div style="display:grid;grid-template-columns:1fr;gap:3.5rem;align-items:center;" class="lg-grid-2-col">
+            <!-- Left -->
+            <div class="mc-reveal-left">
+                <span class="mc-label mc-label-org" style="margin-bottom:1rem;display:inline-flex;">Free AI Tools</span>
+                <h2 class="mc-heading-lg" style="margin-bottom:1rem;">Predict Your <span class="mc-text-gradient">Rank &amp; College</span> Instantly</h2>
+                <p style="color:#64748b;font-size:1.0625rem;line-height:1.75;margin-bottom:2rem;">
+                    Our AI-powered tools use 5+ years of historical data to give you accurate rank predictions and college recommendations — completely free.
+                </p>
+                <div style="display:flex;flex-direction:column;gap:1rem;margin-bottom:2rem;">
+                    {% for tool in "rank,college" %}
+                    <div style="display:flex;align-items:center;gap:1rem;padding:1.125rem 1.25rem;background:#fff;border-radius:.875rem;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.04);">
+                        <div class="mc-icon-box {% if forloop.first %}mc-icon-box-blue{% else %}mc-icon-box-orange{% endif %}">
+                            <i class="fas fa-{% if forloop.first %}chart-line{% else %}university{% endif %}"></i>
+                        </div>
+                        <div style="flex:1;">
+                            <h4 style="font-weight:700;color:#0f172a;margin:0 0 .2rem;font-size:.9375rem;">{% if forloop.first %}Rank Predictor{% else %}College Predictor{% endif %}</h4>
+                            <p style="font-size:.8125rem;color:#64748b;margin:0;">{% if forloop.first %}Predict your NEET/JEE/CET rank from mock scores{% else %}Get college shortlist based on your rank & category{% endif %}</p>
+                        </div>
+                        <a href="{% if forloop.first %}{% url 'rank_predictor:rank_predictor_home' %}{% else %}{% url 'collegepredictor:college_predictor_home' %}{% endif %}" class="mc-btn mc-btn-primary mc-btn-sm">
+                            Try Free <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div style="display:flex;align-items:center;gap:.75rem;padding:1rem 1.25rem;background:#eff6ff;border-radius:.875rem;border:1px solid #bfdbfe;">
+                    <i class="fas fa-shield-halved" style="color:#1e40af;font-size:1.25rem;"></i>
+                    <p style="font-size:.875rem;color:#1e3a8a;margin:0;font-weight:600;">100% Free · No Registration Required · Instant Results</p>
+                </div>
+            </div>
+
+            <!-- Right: Tool card mockup -->
+            <div class="mc-reveal-right" style="display:flex;justify-content:center;">
+                <div style="width:100%;max-width:380px;">
+                    <div class="mc-card" style="padding:1.75rem;box-shadow:var(--mc-shadow-lg);">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+                            <h3 style="font-size:1.0625rem;font-weight:700;color:#0f172a;margin:0;">College Predictor</h3>
+                            <span class="mc-badge-cet">Free Tool</span>
+                        </div>
+                        <!-- Mock inputs -->
+                        <div style="display:flex;flex-direction:column;gap:.875rem;margin-bottom:1.25rem;">
+                            <div>
+                                <label class="mc-label-form">Select Exam</label>
+                                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;">
+                                    <button class="exam-pill ep-neet active">NEET</button>
+                                    <button class="exam-pill ep-jee">JEE</button>
+                                    <button class="exam-pill ep-cet">CET</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="mc-label-form">Your Rank / Score</label>
+                                <input type="number" class="mc-input" placeholder="e.g. 95400" value="95400">
+                            </div>
+                            <div>
+                                <label class="mc-label-form">Category</label>
+                                <select class="mc-input mc-select">
+                                    <option>General</option>
+                                    <option>OBC</option>
+                                    <option>SC/ST</option>
+                                </select>
+                            </div>
+                        </div>
+                        <a href="{% url 'collegepredictor:college_predictor_home' %}" class="mc-btn mc-btn-primary" style="width:100%;justify-content:center;border-radius:.875rem;">
+                            <i class="fas fa-wand-magic-sparkles"></i> Predict My Colleges
+                        </a>
+                        <p style="text-align:center;font-size:.75rem;color:#94a3b8;margin-top:.875rem;margin-bottom:0;">
+                            Based on 2500+ colleges &amp; 5 years of data
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     WHY MYCLASS — Features Grid
+═══════════════════════════════════════════════════════════ -->
+<section class="mc-section" style="background:#fff;">
+    <div class="mc-container">
+        <div style="text-align:center;margin-bottom:3rem;" class="mc-reveal">
+            <span class="mc-label mc-label-purple" style="margin-bottom:1rem;display:inline-flex;">Why MyClass?</span>
+            <h2 class="mc-heading-lg" style="margin-bottom:.875rem;">Everything You Need to <span class="mc-text-gradient">Succeed</span></h2>
+            <p style="color:#64748b;font-size:1.0625rem;max-width:520px;margin:0 auto;">From live classes to AI tools — we've built the complete ecosystem for serious aspirants.</p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;" class="lg-grid-3-col">
+            {% for feat in "live,faculty,test,doubt,ai,result" %}
+            <div style="padding:1.75rem;border-radius:1.25rem;border:1px solid #f1f5f9;background:#fff;transition:all .25s;display:flex;gap:1rem;align-items:flex-start;" class="mc-reveal hover-card">
+                <div class="mc-icon-box {% if forloop.counter == 1 %}mc-icon-box-blue{% elif forloop.counter == 2 %}mc-icon-box-orange{% elif forloop.counter == 3 %}mc-icon-box-purple{% elif forloop.counter == 4 %}mc-icon-box-green{% elif forloop.counter == 5 %}mc-icon-box-blue{% else %}mc-icon-box-orange{% endif %}">
+                    <i class="fas fa-{% if forloop.counter == 1 %}video{% elif forloop.counter == 2 %}chalkboard-user{% elif forloop.counter == 3 %}clipboard-list{% elif forloop.counter == 4 %}comments{% elif forloop.counter == 5 %}brain{% else %}trophy{% endif %}"></i>
+                </div>
+                <div>
+                    <h3 style="font-size:1rem;font-weight:700;color:#0f172a;margin:0 0 .375rem;">
+                        {% if forloop.counter == 1 %}Live Interactive Classes
+                        {% elif forloop.counter == 2 %}Expert Faculty
+                        {% elif forloop.counter == 3 %}Weekly Mock Tests
+                        {% elif forloop.counter == 4 %}24/7 Doubt Solving
+                        {% elif forloop.counter == 5 %}AI-Powered Tools
+                        {% else %}Proven Results
+                        {% endif %}
+                    </h3>
+                    <p style="font-size:.875rem;color:#64748b;line-height:1.65;margin:0;">
+                        {% if forloop.counter == 1 %}HD live classes with interactive Q&amp;A, recorded for anytime revision.
+                        {% elif forloop.counter == 2 %}30-year experienced IIT/AIIMS alumni teaching with dedication.
+                        {% elif forloop.counter == 3 %}NEET/JEE pattern tests with detailed analysis and rank prediction.
+                        {% elif forloop.counter == 4 %}Dedicated doubt-clearing sessions via WhatsApp, chat &amp; live forums.
+                        {% elif forloop.counter == 5 %}Free rank predictor &amp; college predictor with 95%+ accuracy.
+                        {% else %}Our students consistently crack top ranks — AIR &lt; 1000 in NEET &amp; JEE.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TOPPERS / RESULTS
+═══════════════════════════════════════════════════════════ -->
+<section class="mc-section" style="background:#f8fafc;">
+    <div class="mc-container">
+        <div style="text-align:center;margin-bottom:2.5rem;" class="mc-reveal">
+            <span class="mc-label mc-label-org" style="margin-bottom:1rem;display:inline-flex;">Results 2024</span>
+            <h2 class="mc-heading-lg" style="margin-bottom:.875rem;">Our Students <span class="mc-text-gradient">Topped India</span></h2>
+            <p style="color:#64748b;font-size:1.0625rem;">Real students. Real ranks. Real results.</p>
+        </div>
+
+        <div class="mc-result-track mc-reveal">
+            {% for topper in "1,2,3,4,5,6" %}
+            <div class="mc-result-card">
+                <div style="display:flex;align-items:center;gap:.875rem;margin-bottom:.875rem;">
+                    <div class="mc-result-avatar" style="background:linear-gradient(135deg,{% if forloop.counter == 1 %}#1e40af,#3b82f6{% elif forloop.counter == 2 %}#f97316,#fbbf24{% elif forloop.counter == 3 %}#7c3aed,#a78bfa{% elif forloop.counter == 4 %}#10b981,#34d399{% elif forloop.counter == 5 %}#f43f5e,#fb7185{% else %}#0891b2,#22d3ee{% endif %});">
+                        {{ "PRAMVASK"|make_list|join:""  }}
+                        {% if forloop.counter == 1 %}P{% elif forloop.counter == 2 %}R{% elif forloop.counter == 3 %}A{% elif forloop.counter == 4 %}M{% elif forloop.counter == 5 %}V{% else %}A{% endif %}
+                    </div>
+                    <div>
+                        <h4 style="font-weight:700;color:#0f172a;font-size:.9375rem;margin:0;">
+                            {% if forloop.counter == 1 %}Priya Sharma{% elif forloop.counter == 2 %}Rahul Kumar{% elif forloop.counter == 3 %}Ananya Singh{% elif forloop.counter == 4 %}Mohammed Ali{% elif forloop.counter == 5 %}Vidya Patil{% else %}Arjun Nair{% endif %}
+                        </h4>
+                        <p style="font-size:.75rem;color:#64748b;margin:.1rem 0 0;">
+                            {% if forloop.counter == 1 %}NEET 2024{% elif forloop.counter == 2 %}JEE Main 2024{% elif forloop.counter == 3 %}NEET 2024{% elif forloop.counter == 4 %}JEE Advanced 2024{% elif forloop.counter == 5 %}MHT-CET 2024{% else %}NEET 2024{% endif %}
+                        </p>
+                    </div>
+                </div>
+                <div style="text-align:center;padding:.875rem;background:linear-gradient(135deg,#eff6ff,#fff7ed);border-radius:.75rem;margin-bottom:.875rem;">
+                    <p style="font-size:1.5rem;font-weight:900;color:#1e40af;margin:0;">AIR {% if forloop.counter == 1 %}247{% elif forloop.counter == 2 %}432{% elif forloop.counter == 3 %}89{% elif forloop.counter == 4 %}156{% elif forloop.counter == 5 %}312{% else %}501{% endif %}</p>
+                    <p style="font-size:.75rem;color:#64748b;margin:.2rem 0 0;">All India Rank</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:.375rem;margin-bottom:.5rem;">
+                    <i class="fas fa-building-columns" style="color:#f97316;font-size:.75rem;"></i>
+                    <p style="font-size:.75rem;font-weight:600;color:#334155;margin:0;">
+                        {% if forloop.counter == 1 %}AIIMS Delhi{% elif forloop.counter == 2 %}NIT Trichy CSE{% elif forloop.counter == 3 %}JIPMER Puducherry{% elif forloop.counter == 4 %}IIT Bombay{% elif forloop.counter == 5 %}COEP Pune{% else %}AIIMS Jodhpur{% endif %}
+                    </p>
+                </div>
+                <div class="mc-stars">
+                    {% for s in "12345" %}<i class="fas fa-star"></i>{% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HOW IT WORKS — 4 Steps
+═══════════════════════════════════════════════════════════ -->
+<section class="mc-section" style="background:#fff;">
+    <div class="mc-container">
+        <div style="text-align:center;margin-bottom:3rem;" class="mc-reveal">
+            <span class="mc-label mc-label-blue" style="margin-bottom:1rem;display:inline-flex;">Simple Process</span>
+            <h2 class="mc-heading-lg" style="margin-bottom:.875rem;">Start in <span class="mc-text-gradient">4 Easy Steps</span></h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;position:relative;" class="md-grid-4-col">
+            {% for step in "1234" %}
+            <div style="text-align:center;padding:2rem 1.5rem;position:relative;" class="mc-reveal">
+                <div class="mc-step-num" style="margin:0 auto 1.25rem;">{{ forloop.counter }}</div>
+                <h3 style="font-weight:700;font-size:1.0625rem;color:#0f172a;margin-bottom:.5rem;">
+                    {% if forloop.counter == 1 %}Register Free
+                    {% elif forloop.counter == 2 %}Pick Your Batch
+                    {% elif forloop.counter == 3 %}Learn &amp; Practice
+                    {% else %}Crack the Exam
+                    {% endif %}
+                </h3>
+                <p style="font-size:.875rem;color:#64748b;line-height:1.65;margin:0;">
+                    {% if forloop.counter == 1 %}Create your free account in 30 seconds. No credit card needed.
+                    {% elif forloop.counter == 2 %}Choose from NEET, JEE, or CET batches that fit your schedule.
+                    {% elif forloop.counter == 3 %}Attend live classes, solve tests, clear doubts with your mentor.
+                    {% else %}Use our AI tools to predict your college and nail the admission process.
+                    {% endif %}
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TESTIMONIALS
+═══════════════════════════════════════════════════════════ -->
+<section class="mc-section" style="background:#f8fafc;">
+    <div class="mc-container">
+        <div style="text-align:center;margin-bottom:3rem;" class="mc-reveal">
+            <span class="mc-label mc-label-green" style="margin-bottom:1rem;display:inline-flex;">Student Stories</span>
+            <h2 class="mc-heading-lg" style="margin-bottom:.875rem;">What <span class="mc-text-gradient">Students Say</span></h2>
+        </div>
+        <div class="mc-grid-3">
+            {% for t in "123" %}
+            <div class="mc-testi-card mc-reveal" style="animation-delay:{{ forloop.counter0 }}50ms">
+                <div class="mc-stars" style="margin-bottom:.875rem;">
+                    {% for s in "12345" %}<i class="fas fa-star"></i>{% endfor %}
+                </div>
+                <p style="font-size:.9375rem;color:#334155;line-height:1.75;margin-bottom:1.25rem;">
+                    {% if forloop.counter == 1 %}"MyClass's NEET batch completely changed my preparation. The faculty is incredible and the doubt sessions are always available. Got AIR 247 and joining AIIMS Delhi!"
+                    {% elif forloop.counter == 2 %}"The AI college predictor was spot on! Predicted my college list perfectly and I got into my first choice. The JEE Advanced coaching is world-class."
+                    {% else %}"As a working student, the recorded lectures saved me. I could study at my own pace. The CET batch helped me crack MHT-CET with 99.2 percentile!"
+                    {% endif %}
+                </p>
+                <div style="display:flex;align-items:center;gap:.875rem;padding-top:1rem;border-top:1px solid #f1f5f9;">
+                    <div style="width:2.5rem;height:2.5rem;border-radius:50%;background:linear-gradient(135deg,{% if forloop.counter == 1 %}#1e40af,#3b82f6{% elif forloop.counter == 2 %}#f97316,#fbbf24{% else %}#7c3aed,#a78bfa{% endif %});display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1rem;">
+                        {{ "PRA"|make_list|join:"" }}{% if forloop.counter == 1 %}P{% elif forloop.counter == 2 %}R{% else %}A{% endif %}
+                    </div>
+                    <div>
+                        <p style="font-weight:700;color:#0f172a;font-size:.9375rem;margin:0;">{% if forloop.counter == 1 %}Priya Sharma{% elif forloop.counter == 2 %}Rahul Kumar{% else %}Ananya Singh{% endif %}</p>
+                        <p style="font-size:.8125rem;color:#64748b;margin:.1rem 0 0;">{% if forloop.counter == 1 %}NEET 2024 · AIR 247 · AIIMS Delhi{% elif forloop.counter == 2 %}JEE Advanced 2024 · AIR 156 · IIT Bombay{% else %}MHT-CET 2024 · 99.2%ile · COEP Pune{% endif %}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FAQ SECTION
+═══════════════════════════════════════════════════════════ -->
+<section class="mc-section" style="background:#fff;">
+    <div class="mc-container">
+        <div style="max-width:780px;margin:0 auto;">
+            <div style="text-align:center;margin-bottom:3rem;" class="mc-reveal">
+                <span class="mc-label mc-label-blue" style="margin-bottom:1rem;display:inline-flex;">FAQ</span>
+                <h2 class="mc-heading-lg" style="margin-bottom:.875rem;">Frequently Asked <span class="mc-text-gradient">Questions</span></h2>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:.75rem;">
+                {% for q in "1234" %}
+                <div class="mc-faq-item mc-reveal">
+                    <button class="mc-faq-question">
+                        {% if forloop.counter == 1 %}What exams does MyClass coach for?
+                        {% elif forloop.counter == 2 %}Are the classes live or recorded?
+                        {% elif forloop.counter == 3 %}How accurate is the rank/college predictor?
+                        {% else %}Can I join if I have a slow internet connection?
+                        {% endif %}
+                        <span class="icon"><i class="fas fa-chevron-down"></i></span>
+                    </button>
+                    <div class="mc-faq-answer">
+                        {% if forloop.counter == 1 %}MyClass offers comprehensive coaching for NEET (UG &amp; PG), JEE Main, JEE Advanced, and MHT-CET. We also offer crash courses, doubt-solving sessions, and test series for all these exams.
+                        {% elif forloop.counter == 2 %}We offer both! Every live class is also recorded and made available within 2 hours for students who can't attend in real-time. You can re-watch lectures unlimited times until your exam date.
+                        {% elif forloop.counter == 3 %}Our AI rank predictor and college predictor have a 95%+ accuracy rate based on 5+ years of historical data from 2500+ colleges. Results are updated every admission cycle to stay current.
+                        {% else %}Yes! Our platform is optimized for low-bandwidth connections. You can download lectures for offline viewing, and our live classes work well on 2G/3G connections. We also have a mobile app for seamless learning.
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FINAL CTA
+═══════════════════════════════════════════════════════════ -->
+<section style="padding:4rem 0;background:#f8fafc;">
+    <div class="mc-container">
+        <div class="mc-cta-section mc-reveal">
+            <div style="position:relative;z-index:1;">
+                <span class="mc-label" style="background:rgba(255,255,255,.15);color:#fff;margin-bottom:1.25rem;display:inline-flex;backdrop-filter:blur(8px);">
+                    🚀 Limited Seats Available
+                </span>
+                <h2 style="font-size:clamp(1.75rem,4vw,3rem);font-weight:900;color:#fff;margin-bottom:1rem;line-height:1.15;">
+                    Your Dream College is<br>One Step Away
+                </h2>
+                <p style="color:rgba(255,255,255,.8);font-size:1.0625rem;margin-bottom:2rem;max-width:480px;margin-left:auto;margin-right:auto;">
+                    Join 50,000+ students who cracked NEET, JEE &amp; MHT-CET with MyClass. Enroll today and get 40% early-bird discount.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;">
+                    <a href="{% url 'user:register' %}" class="mc-btn mc-btn-white mc-btn-lg">
+                        <i class="fas fa-bolt"></i> Start Free Today
+                    </a>
+                    <a href="{% url 'landing_page:consultation_request' %}" class="mc-btn mc-btn-lg" style="background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.4);backdrop-filter:blur(8px);">
+                        <i class="fas fa-headset"></i> Talk to Counsellor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+@media(min-width:1024px){
+  .lg-grid-2-col { grid-template-columns: 1fr 1fr !important; }
+  .lg-grid-3-col { grid-template-columns: repeat(3,1fr) !important; }
+}
+@media(min-width:768px){
+  .md-grid-4-col { grid-template-columns: repeat(4,1fr) !important; }
+}
+.hover-card:hover {
+  box-shadow: 0 12px 40px rgba(0,0,0,.1);
+  transform: translateY(-4px);
+  border-color: #bfdbfe !important;
+}
+@keyframes pulse {
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.7;transform:scale(1.2)}
+}
+</style>
+
+{% endcomment %}
+{% endblock content %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Contact Us - MyClass{% endblock title %}
+
+{% block meta_description %}Get in touch with MyClass. Send a message to ask about our programming courses, enrollment support, or technical help.{% endblock %}
+
+{% block canonical_url %}https://myclass.live/contact/{% endblock %}
+
+{% block content %}
+<main class="code-page">
+    <!-- Hero Header -->
+    <section class="code-hero" style="padding-bottom:4.5rem; background-color: var(--code-canvas); border-bottom: 1px solid var(--code-line);">
+        <div class="mc-container" style="text-align:center;">
+            <span class="code-eyebrow" style="border: 1px solid var(--mc-blue-100); background-color: #fff;"><span class="code-eyebrow-dot" style="background-color: var(--mc-orange);"></span> Connect with us</span>
+            <h1 class="code-title" style="max-width:850px; margin-left:auto; margin-right:auto; color: var(--mc-dark);">Contact Us</h1>
+            <p class="code-lead" style="margin-left:auto; margin-right:auto; color: var(--code-muted);">Have questions about our batches, curriculum, or pricing? Tell us what you want to learn, and we'll point you in the right direction.</p>
+        </div>
+    </section>
+
+    <!-- Contact Info & Form Grid -->
+    <section class="code-contact">
+        <div class="mc-container">
+            <div class="code-contact-grid">
+                <!-- Info Column (Left) -->
+                <div class="code-contact-copy">
+                    <span class="code-kicker">Get in touch</span>
+                    <h2 class="code-section-title">How can we support your journey?</h2>
+                    <p>Share your goal, the skills you already have, or a question about a course. We will reply by email with a useful next step.</p>
+                    
+                    <ul class="code-contact-list">
+                        <li>
+                            <i class="fas fa-compass"></i>
+                            <span><strong>Choose a path</strong>Find a sensible place to begin, whether you are brand new or ready to go deeper.</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-credit-card"></i>
+                            <span><strong>Enrollment support</strong>Ask about a course, access, payment, or the next step after you enroll.</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-screwdriver-wrench"></i>
+                            <span><strong>Technical help</strong>Describe any account or learning issue and include the details we need to help.</span>
+                        </li>
+                    </ul>
+
+                    <!-- Solid contact card at the bottom -->
+                    <div style="margin-top: 3rem; padding: 2rem; border: 1px solid var(--code-line); border-radius: var(--mc-radius); background-color: var(--mc-slate-50); display: flex; flex-direction: column; gap: 1rem;">
+                        <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--mc-dark); margin: 0;">Direct Contacts</h3>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; color: var(--mc-slate-700);">
+                            <span><i class="fas fa-envelope" style="color: var(--mc-orange); margin-right: 0.5rem; width: 1.25rem;"></i>info@myclass.live</span>
+                            <span><i class="fas fa-location-dot" style="color: var(--mc-orange); margin-right: 0.5rem; width: 1.25rem;"></i>Pune, Maharashtra, India</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Column (Right) -->
+                <div class="code-form-panel code-contact-form">
+                    <div class="code-contact-form-heading">
+                        <h3>Send a message</h3>
+                        <p>We only need a few details to point you in the right direction.</p>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="code-form-message {% if message.tags == 'success' %}is-success{% else %}is-error{% endif %}">
+                            <i class="fas fa-{% if message.tags == 'success' %}circle-check{% else %}circle-exclamation{% endif %}"></i> {{ message }}
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="code-form-grid two-col">
+                            <div>
+                                <label for="{{ form.full_name.id_for_label }}" class="mc-label-form">Full name</label>
+                                {{ form.full_name }}
+                                {{ form.full_name.errors }}
+                             </div>
+                             <div>
+                                 <label for="{{ form.email.id_for_label }}" class="mc-label-form">Email address</label>
+                                 {{ form.email }}
+                                 {{ form.email.errors }}
+                             </div>
+                        </div>
+                        <div style="margin-top:1rem;">
+                            <label for="{{ form.inquiry_type.id_for_label }}" class="mc-label-form">How can we help?</label>
+                            {{ form.inquiry_type }}
+                            {{ form.inquiry_type.errors }}
+                        </div>
+                        <div style="margin-top:1rem;">
+                            <label for="{{ form.message.id_for_label }}" class="mc-label-form">Your message</label>
+                            {{ form.message }}
+                            {{ form.message.errors }}
+                        </div>
+                        <div style="margin-top:1rem;">
+                            <label for="{{ form.supporting_document.id_for_label }}" class="mc-label-form">Attachment <span style="font-weight:400;color:var(--code-muted);">(optional)</span></label>
+                            {{ form.supporting_document }}
+                            {{ form.supporting_document.errors }}
+                        </div>
+                        <button type="submit" class="mc-btn mc-btn-primary" style="width:100%; margin-top: 1.5rem;">
+                            Send message <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock content %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About Us - MyClass{% endblock title %}
+
+{% block meta_description %}Learn more about MyClass, our mission to make programming education accessible and practical, and how our mentor-guided live classes help builders succeed.{% endblock %}
+
+{% block canonical_url %}https://myclass.live/about-us/{% endblock %}
+
+{% block content %}
+<main class="code-page">
+    <!-- Hero Header -->
+    <section class="code-hero" style="padding-bottom:4.5rem; background-color: var(--code-canvas); border-bottom: 1px solid var(--code-line);">
+        <div class="mc-container" style="text-align:center;">
+            <span class="code-eyebrow" style="border: 1px solid var(--mc-blue-100); background-color: #fff;"><span class="code-eyebrow-dot" style="background-color: var(--mc-blue);"></span> Who we are</span>
+            <h1 class="code-title" style="max-width:850px; margin-left:auto; margin-right:auto; color: var(--mc-dark);">About MyClass</h1>
+            <p class="code-lead" style="margin-left:auto; margin-right:auto; color: var(--code-muted);">We help aspiring developers and curious builders go from their first lines of code to fully functioning portfolio projects through structured, mentor-led cohorts.</p>
+        </div>
+    </section>
+
+    <!-- Mission & Story -->
+    <section class="code-section" style="padding: 5rem 0; border-bottom: 1px solid var(--code-line);">
+        <div class="mc-container">
+            <div class="code-section-heading" style="margin-bottom: 3.5rem; text-align: center;">
+                <span class="code-kicker" style="color: var(--mc-blue); font-weight: 700; text-transform: uppercase; font-size: 0.875rem;">Our Mission</span>
+                <h2 class="code-section-title" style="color: var(--mc-dark); margin-top: 0.5rem; font-size: 2.25rem;">Building paths to real software engineering.</h2>
+                <p class="code-section-copy" style="max-width: 700px; margin: 1rem auto 0; color: var(--code-muted);">We believe programming shouldn't feel like navigating an endless wall of pre-recorded videos. Learning requires momentum, direct support, and practical execution.</p>
+            </div>
+
+            <!-- Solid 3-Column Core Values (No Gradients) -->
+            <div class="code-principle-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+                <article class="code-principle" style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2.5rem 2rem; transition: transform 0.2s, box-shadow 0.2s;">
+                    <div style="width: 3rem; height: 3rem; background-color: var(--mc-blue-50); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <i class="fas fa-heart" style="color: var(--mc-blue); font-size: 1.25rem;"></i>
+                    </div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--mc-dark); margin-bottom: 0.75rem;">Empathy-first teaching</h3>
+                    <p style="color: var(--code-muted); font-size: 0.95rem; line-height: 1.6;">Our curriculum breaks down complex system structures, loops, and libraries into step-by-step guides that make concepts stick.</p>
+                </article>
+
+                <article class="code-principle" style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2.5rem 2rem; transition: transform 0.2s, box-shadow 0.2s;">
+                    <div style="width: 3rem; height: 3rem; background-color: var(--mc-orange-50); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <i class="fas fa-folder-open" style="color: var(--mc-orange); font-size: 1.25rem;"></i>
+                    </div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--mc-dark); margin-bottom: 0.75rem;">Project-driven practice</h3>
+                    <p style="color: var(--code-muted); font-size: 0.95rem; line-height: 1.6;">Every lesson moves directly into code editing. You build portfolio-ready files, web apps, and scripts that showcase your actual skill.</p>
+                </article>
+
+                <article class="code-principle" style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2.5rem 2rem; transition: transform 0.2s, box-shadow 0.2s;">
+                    <div style="width: 3rem; height: 3rem; background-color: var(--mc-blue-50); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <i class="fas fa-comments" style="color: var(--mc-blue); font-size: 1.25rem;"></i>
+                    </div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--mc-dark); margin-bottom: 0.75rem;">Support when stuck</h3>
+                    <p style="color: var(--code-muted); font-size: 0.95rem; line-height: 1.6;">Access live doubt-clearing sessions and community discussions to resolve blockers fast, keeping your learning momentum alive.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats & Achievements (Solid Background, No Gradients) -->
+    <section class="code-section" style="padding: 5rem 0; background-color: var(--mc-slate-50); border-bottom: 1px solid var(--code-line);">
+        <div class="mc-container">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2.5rem; text-align: center;">
+                <div style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2rem;">
+                    <p style="font-size: 2.5rem; font-weight: 800; color: var(--mc-blue); margin: 0;">50K+</p>
+                    <p style="color: var(--mc-slate-500); font-weight: 600; font-size: 0.875rem; margin-top: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Students Served</p>
+                </div>
+                <div style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2rem;">
+                    <p style="font-size: 2.5rem; font-weight: 800; color: var(--mc-orange); margin: 0;">120+</p>
+                    <p style="color: var(--mc-slate-500); font-weight: 600; font-size: 0.875rem; margin-top: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Instructors & Staff</p>
+                </div>
+                <div style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2rem;">
+                    <p style="font-size: 2.5rem; font-weight: 800; color: var(--mc-blue-dark); margin: 0;">4.8/5</p>
+                    <p style="color: var(--mc-slate-500); font-weight: 600; font-size: 0.875rem; margin-top: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Glassdoor Score</p>
+                </div>
+                <div style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2rem;">
+                    <p style="font-size: 2.5rem; font-weight: 800; color: var(--mc-emerald); margin: 0;">95%+</p>
+                    <p style="color: var(--mc-slate-500); font-weight: 600; font-size: 0.875rem; margin-top: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Satisfaction Rate</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="code-cta" style="padding: 5rem 0; background-color: var(--mc-dark);">
+        <div class="mc-container">
+            <div class="code-cta-inner" style="background-color: var(--mc-dark-2); border: 1px solid var(--mc-slate-700); border-radius: var(--mc-radius-lg); padding: 3rem 2.5rem; display: flex; flex-direction: column; gap: 1.5rem; align-items: center; text-align: center;">
+                <h2 style="color: #fff; font-size: 1.75rem; font-weight: 800; margin: 0;">Ready to start learning with us?</h2>
+                <p style="color: var(--mc-slate-400); max-width: 600px; margin: 0; font-size: 1rem; line-height: 1.6;">Explore our cohorts, live learning schedules, and find a path that fits your current goals.</p>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <a href="{% url 'landing_page:batches_and_explore' %}" class="mc-btn mc-btn-primary mc-btn-lg" style="background-color: var(--mc-blue); color: #fff; border: none; font-weight: 700; transition: background-color 0.2s;"><i class="fas fa-book-open" style="margin-right: 0.5rem;"></i> Browse Batches</a>
+                    <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-secondary mc-btn-lg" style="background-color: transparent; border: 1px solid var(--mc-slate-400); color: #fff; font-weight: 700; transition: border-color 0.2s;"><i class="fas fa-message" style="margin-right: 0.5rem;"></i> Contact Advisor</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock content %}
