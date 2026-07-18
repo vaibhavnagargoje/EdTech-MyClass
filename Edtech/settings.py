@@ -100,37 +100,35 @@ WSGI_APPLICATION = 'Edtech.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-#     # Development Database
-# DATABASES = {  
-#         'default': {  
-#             'ENGINE': 'django.db.backends.mysql',  
-#             'NAME': 'ecounselling',  
-#             'USER': 'root',  
-#             'PASSWORD': '8806',  
-#             'HOST': '127.0.0.1',  
-#             'PORT': '3306',  
-#             'OPTIONS': {  
-#                 'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"  
-#             }          
-#         }  
-#     }
+ 
 
-    # Production Database
-DATABASES = {  
+
+if DEBUG:
+    DATABASES = {  
+            'default': {  
+                'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.mysql'),
+                'NAME': os.getenv('DB_NAME'),
+                'USER': os.getenv('DB_USER'),
+                'PASSWORD': os.getenv('DB_PASSWORD'),
+                'HOST': os.getenv('DB_HOST', '127.0.0.1'),
+                'PORT': os.getenv('DB_PORT', '3306'),
+                'OPTIONS': {
+                    'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"
+                }           
+            }  
+        } 
+
+else:
+    DATABASES = {  
         'default': {  
-            'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.mysql'),
-            'NAME': os.getenv('DB_NAME'),
-            'USER': os.getenv('DB_USER'),
-            'PASSWORD': os.getenv('DB_PASSWORD'),
+            'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.postgresql'),
+            'NAME': os.getenv('DB_NAME', 'myclass_db'),
+            'USER': os.getenv('DB_USER','postgres'),
+            'PASSWORD': os.getenv('DB_PASSWORD',8806),
             'HOST': os.getenv('DB_HOST', '127.0.0.1'),
-            'PORT': os.getenv('DB_PORT', '3306'),
-            'OPTIONS': {
-                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"
-            }           
+            'PORT': os.getenv('DB_PORT', '5432'),          
         }  
-    }  
-
-
+    }
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
