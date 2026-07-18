@@ -214,6 +214,8 @@
             <div style="margin-top:2rem;text-align:center;"><a href="{% url 'landing_page:batches_and_explore' %}" class="mc-btn mc-btn-secondary">View all courses <i class="fas fa-arrow-right"></i></a></div>
         </div>
     </section>
+    {% include "reviews/reviews_carousel.html" with reviews=homepage_reviews %}
+
 
     <section class="code-section code-section-ink" id="learning">
         <div class="mc-container">
@@ -233,10 +235,10 @@
         </div>
     </section>
 
-
+<!-- 
     <section class="code-cta">
         <div class="mc-container"><div class="code-cta-inner"><div><h2>Ready to turn curiosity into code?</h2><p>Browse the current classes and choose the path that fits what you want to create.</p></div><a href="{% url 'landing_page:batches_and_explore' %}" class="mc-btn mc-btn-white mc-btn-lg">Browse classes <i class="fas fa-arrow-right"></i></a></div></div>
-    </section>
+    </section> -->
 </main>
 
 {% comment %}

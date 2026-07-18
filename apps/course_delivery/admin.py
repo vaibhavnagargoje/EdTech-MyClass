@@ -7,7 +7,6 @@ class CourseSessionAdmin(admin.ModelAdmin):
     list_filter = ('meeting_platform', 'start_time', 'is_public', 'product')
     search_fields = ('title', 'product__name', 'description')
     autocomplete_fields = ['product', 'specific_users']
-    date_hierarchy = 'start_time'
     
     fieldsets = (
         ('Course Info', {

@@ -55,6 +55,8 @@ INSTALLED_APPS = [
     'apps.checkout',
     'apps.course_delivery',
     'apps.chatbot',
+    'apps.reviews',
+    'apps.blog',
 
     'tailwind',
     'theme',

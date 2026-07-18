@@ -1,0 +1,123 @@
+{% load static %}
+{% if reviews %}
+<section class="py-16 overflow-hidden border-t border-gray-100 bg-white">
+    <!-- Header -->
+    <div class="mc-container mb-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-orange-500 block mb-2">
+                    <i class="fas fa-star mr-1"></i> Student Reviews
+                </span>
+                <h2 class="text-3xl font-extrabold text-slate-900 leading-tight">
+                    Hear it from our learners.
+                </h2>
+            </div>
+            <p class="text-sm text-slate-500 max-w-sm leading-relaxed">
+                Real feedback from students who built real projects and landed real results.
+            </p>
+        </div>
+    </div>
+
+    <!-- Carousel Track with edge fade mask -->
+    <div class="relative overflow-hidden w-full"
+         style="-webkit-mask-image:linear-gradient(to right,transparent 0%,black 6%,black 94%,transparent 100%);mask-image:linear-gradient(to right,transparent 0%,black 6%,black 94%,transparent 100%);">
+
+        <div class="mc-reviews-track flex gap-5 w-max py-3 pb-6">
+
+            {# ── First copy ── #}
+            {% for review in reviews %}
+            <div class="mc-review-card flex-none w-80 xl:w-96 bg-white border border-gray-100 rounded-2xl p-6 flex flex-col shadow-sm hover:shadow-md transition-shadow duration-300">
+
+                {# star rating #}
+                <div class="flex gap-0.5 text-amber-400 text-sm mb-4">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}
+                            <i class="fas fa-star"></i>
+                        {% else %}
+                            <i class="far fa-star text-gray-300"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <blockquote class="text-sm text-slate-600 leading-relaxed italic flex-grow mb-5">
+                    &ldquo;{{ review.content|truncatechars:160 }}&rdquo;
+                </blockquote>
+
+                <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
+                    {% if review.student_image %}
+                        <img src="{{ review.student_image.url }}" alt="{{ review.student_name }}"
+                             class="w-10 h-10 rounded-full object-cover flex-shrink-0">
+                    {% else %}
+                        <div class="w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center font-bold text-white text-base"
+                             style="background:linear-gradient(135deg,#1e40af,#f97316)">
+                            {{ review.student_name|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                    <div>
+                        <p class="font-bold text-slate-800 text-sm leading-none">{{ review.student_name }}</p>
+                        {% if review.student_title %}
+                        <p class="text-xs text-slate-400 mt-1">{{ review.student_title }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+            {% endfor %}
+
+            {# ── Duplicate copy for seamless loop ── #}
+            {% for review in reviews %}
+            <div class="mc-review-card flex-none w-80 xl:w-96 bg-white border border-gray-100 rounded-2xl p-6 flex flex-col shadow-sm hover:shadow-md transition-shadow duration-300" aria-hidden="true">
+
+                <div class="flex gap-0.5 text-amber-400 text-sm mb-4">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}
+                            <i class="fas fa-star"></i>
+                        {% else %}
+                            <i class="far fa-star text-gray-300"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <blockquote class="text-sm text-slate-600 leading-relaxed italic flex-grow mb-5">
+                    &ldquo;{{ review.content|truncatechars:160 }}&rdquo;
+                </blockquote>
+
+                <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
+                    {% if review.student_image %}
+                        <img src="{{ review.student_image.url }}" alt="{{ review.student_name }}"
+                             class="w-10 h-10 rounded-full object-cover flex-shrink-0">
+                    {% else %}
+                        <div class="w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center font-bold text-white text-base"
+                             style="background:linear-gradient(135deg,#1e40af,#f97316)">
+                            {{ review.student_name|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                    <div>
+                        <p class="font-bold text-slate-800 text-sm leading-none">{{ review.student_name }}</p>
+                        {% if review.student_title %}
+                        <p class="text-xs text-slate-400 mt-1">{{ review.student_title }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div><!-- /track -->
+    </div>
+</section>
+
+{# Only the keyframe + animation binding are unavoidable custom CSS — Tailwind has no infinite scroll utility #}
+<style>
+    @keyframes mc-scroll-reviews {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-50%); }
+    }
+    .mc-reviews-track {
+        animation: mc-scroll-reviews 60s linear infinite;
+    }
+    .mc-reviews-track:hover {
+        animation-play-state: paused;
+    }
+</style>
+{% endif %}

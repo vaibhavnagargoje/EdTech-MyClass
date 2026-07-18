@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ post.title }} - MyClass Blog{% endblock title %}
+
+{% block head %}
+<style>
+    .blog-content {
+        font-size: 1.05rem;
+        line-height: 1.8;
+        color: var(--mc-slate-800);
+    }
+    .blog-content p {
+        margin-bottom: 1.5rem;
+    }
+    .blog-content h2 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--mc-dark);
+        margin: 2.5rem 0 1rem;
+    }
+    .blog-content h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--mc-dark);
+        margin: 2rem 0 1rem;
+    }
+    .blog-content pre {
+        background-color: var(--mc-slate-900);
+        color: #f8f8f2;
+        padding: 1.5rem;
+        border-radius: var(--mc-radius);
+        overflow-x: auto;
+        font-family: var(--code-font);
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--code-line);
+    }
+    .blog-content code {
+        font-family: var(--code-font);
+        background-color: var(--mc-slate-100);
+        color: var(--mc-orange);
+        padding: 0.2rem 0.4rem;
+        border-radius: 0.25rem;
+        font-size: 0.9em;
+    }
+    .blog-content pre code {
+        padding: 0;
+        background-color: transparent;
+        color: inherit;
+        font-size: inherit;
+    }
+    .video-wrapper {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        margin-bottom: 2rem;
+        border-radius: var(--mc-radius);
+        overflow: hidden;
+        border: 1px solid var(--code-line);
+    }
+    .sidebar-card {
+        background: #fff;
+        border: 1px solid var(--code-line);
+        border-radius: var(--mc-radius);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    .recent-post-item {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--code-line);
+    }
+    .recent-post-item:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+</style>
+{% endblock head %}
+
+{% block content %}
+<main class="code-page" style="background-color: var(--code-canvas); min-height: 100vh; padding-bottom: 6rem;">
+    <article class="mc-container" style="padding-top: 4rem;">
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 3rem; align-items: start;">
+            
+            <!-- Main Content Area -->
+            <div>
+                <header style="margin-bottom: 2.5rem;">
+                    <a href="{% url 'blog:blog_list' %}" style="display: inline-flex; align-items: center; gap: 0.5rem; color: var(--mc-blue); text-decoration: none; font-weight: 600; font-size: 0.9rem; margin-bottom: 1.5rem;">
+                        <i class="fas fa-arrow-left"></i> Back to all articles
+                    </a>
+                    <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--mc-dark); line-height: 1.25; margin: 0 0 1.5rem;">{{ post.title }}</h1>
+                    
+                    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--code-line); padding-bottom: 1.5rem; color: var(--mc-slate-500); font-size: 0.9rem;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--mc-slate-200); color: var(--mc-slate-700); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem;">
+                                {{ post.author.username|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <span style="font-weight: 700; color: var(--mc-dark); display: block;">Written by {{ post.author.get_full_name|default:post.author.username }}</span>
+                                <time datetime="{{ post.created_at|date:'Y-m-d' }}">{{ post.created_at|date:"d F Y, H:i A" }}</time>
+                            </div>
+                        </div>
+                        <div>
+                            <span><i class="far fa-clock"></i> Article guide</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Media Section (YouTube or Video or Featured Image) -->
+                {% if post.youtube_url and post.youtube_id %}
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/{{ post.youtube_id }}" style="position: absolute; top:0; left:0; width:100%; height:100%; border:none;" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+                    </div>
+                {% elif post.video_file %}
+                    <div class="video-wrapper" style="background:#000;">
+                        <video src="{{ post.video_file.url }}" controls style="width:100%; height:100%; object-fit:contain;"></video>
+                    </div>
+                {% elif post.featured_image %}
+                    <div class="video-wrapper">
+                        <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                {% endif %}
+
+                <!-- Content Area -->
+                <div class="blog-content">
+                    {{ post.content|safe|linebreaks }}
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside>
+                <div class="sidebar-card">
+                    <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--mc-dark); margin: 0 0 1.25rem; border-bottom: 2px solid var(--mc-blue); padding-bottom: 0.5rem; display: inline-block;">Recent Articles</h3>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                        {% for recent in recent_posts %}
+                        <div class="recent-post-item">
+                            {% if recent.featured_image %}
+                                <img src="{{ recent.featured_image.url }}" alt="{{ recent.title }}" style="width: 4rem; height: 3rem; border-radius: 4px; object-fit: cover; flex-shrink: 0;">
+                            {% endif %}
+                            <div>
+                                <h4 style="font-size: 0.9rem; font-weight: 700; color: var(--mc-dark); margin: 0 0 0.25rem; line-height: 1.4;">
+                                    <a href="{% url 'blog:blog_detail' slug=recent.slug %}" style="color: inherit; text-decoration: none;">{{ recent.title }}</a>
+                                </h4>
+                                <span style="font-size: 0.75rem; color: var(--code-muted);">{{ recent.created_at|date:"d M Y" }}</span>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p style="font-size: 0.9rem; color: var(--code-muted);">No other articles published.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="sidebar-card" style="background-color: var(--mc-slate-900); border-color: var(--mc-slate-800); color: #fff; text-align: center; padding: 2.5rem 1.5rem;">
+                    <div style="font-size: 2rem; color: var(--mc-orange); margin-bottom: 1rem;"><i class="fas fa-graduation-cap"></i></div>
+                    <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin: 0 0 0.75rem;">Build a Project Portfolio</h3>
+                    <p style="color: var(--mc-slate-400); font-size: 0.85rem; line-height: 1.6; margin-bottom: 1.5rem;">Enroll in our live cohorts to master full stack development, algorithms, and cloud deployment.</p>
+                    <a href="{% url 'landing_page:batches_and_explore' %}" class="mc-btn mc-btn-primary mc-btn-sm" style="display: inline-block; width: 100%;">Explore Batches</a>
+                </div>
+            </aside>
+
+        </div>
+    </article>
+</main>
+{% endblock content %}

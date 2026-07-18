@@ -5,6 +5,7 @@ from django.contrib import messages
 from .forms import ContactForm, ConsultationForm
 from .models import ContactSubmission, ConsultationRequest
 from apps.products.models import MyProducts, BundledPlan
+from apps.reviews.models import StudentReview
 
 COLLEGE_DATA = [
     {
@@ -246,9 +247,11 @@ def index(request):
 
     bundles = BundledPlan.objects.filter(is_active=True, is_featured=True).order_by('display_order')
     products = MyProducts.objects.filter(is_active=True, is_featured=True).select_related('exam_type').order_by('display_order')
+    homepage_reviews = StudentReview.objects.filter(is_active=True).order_by('-created_at')[:10]
     context = {
         'products': products[:3],
         'bundled_plans': bundles[:3],
+        'homepage_reviews': homepage_reviews,
         'form': form,
     }
     return render(request, 'landing_page/index.html', context)

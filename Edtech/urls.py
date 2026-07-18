@@ -89,6 +89,8 @@ urlpatterns = [
 
     path('user/',include('apps.user.urls', namespace='user')),
     path('dashboard/', include(('apps.dashboard.urls', 'apps.dashboard'), namespace='dashboard')),
+    path('reviews/', include('apps.reviews.urls', namespace='reviews')),
+    path('blog/', include('apps.blog.urls', namespace='blog')),
 
 
 ]+ static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

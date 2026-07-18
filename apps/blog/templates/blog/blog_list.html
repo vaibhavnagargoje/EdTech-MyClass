@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Latest Articles &amp; Tutorials - MyClass{% endblock title %}
+
+{% block head %}
+<style>
+    .blog-card {
+        background: #fff;
+        border: 1px solid var(--code-line);
+        border-radius: var(--mc-radius);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .blog-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 30px rgba(19, 35, 61, 0.12);
+    }
+    .blog-card-img-wrapper {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background-color: var(--mc-slate-50);
+    }
+    .blog-card-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .blog-card-body {
+        padding: 1.5rem;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .blog-tag {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--mc-blue);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.75rem;
+    }
+    .blog-card-title {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--mc-dark);
+        margin: 0 0 0.75rem;
+        line-height: 1.4;
+    }
+    .blog-card-excerpt {
+        color: var(--code-muted);
+        font-size: 0.88rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        flex-grow: 1;
+    }
+    .blog-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-top: 1px solid var(--code-line);
+        padding-top: 1rem;
+        font-size: 0.8rem;
+        color: var(--mc-slate-500);
+    }
+</style>
+{% endblock head %}
+
+{% block content %}
+<main class="code-page">
+    <!-- Hero Header -->
+    <section class="code-hero" style="padding-bottom: 4.5rem; background-color: var(--code-canvas); border-bottom: 1px solid var(--code-line);">
+        <div class="mc-container" style="text-align: center;">
+            <span class="code-eyebrow" style="border: 1px solid var(--mc-blue-100); background-color: #fff;"><span class="code-eyebrow-dot" style="background-color: var(--mc-blue);"></span> Learning Hub</span>
+            <h1 class="code-title" style="max-width: 850px; margin-left: auto; margin-right: auto;">Articles &amp; Tutorials</h1>
+            <p class="code-lead" style="margin-left: auto; margin-right: auto; color: var(--code-muted);">Explore practical guides on full stack web development, algorithmic problem solving, AI assistants, and cloud deployment.</p>
+        </div>
+    </section>
+
+    <!-- Blog Posts Section -->
+    <section class="code-section" style="padding: 4.5rem 0;">
+        <div class="mc-container">
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 2rem;">
+                {% for post in posts %}
+                <article class="blog-card">
+                    <div class="blog-card-img-wrapper">
+                        {% if post.featured_image %}
+                            <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="blog-card-img">
+                        {% else %}
+                            <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:var(--mc-blue-50); color:var(--mc-blue); font-size:2rem;">
+                                <i class="fas fa-file-code"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="blog-card-body">
+                        <span class="blog-tag">
+                            {% if post.youtube_url or post.video_file %}
+                                <i class="fab fa-youtube"></i> Video guide
+                            {% else %}
+                                <i class="fas fa-book-open"></i> Tutorial
+                            {% endif %}
+                        </span>
+                        <h3 class="blog-card-title">
+                            <a href="{% url 'blog:blog_detail' slug=post.slug %}" style="color: inherit; text-decoration: none;">{{ post.title }}</a>
+                        </h3>
+                        <p class="blog-card-excerpt">{{ post.excerpt|default:post.content|truncatechars:120 }}</p>
+                        
+                        <div class="blog-meta">
+                            <div style="width: 2rem; height: 2rem; border-radius: 50%; background: var(--mc-slate-200); color: var(--mc-slate-700); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem;">
+                                {{ post.author.username|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <span style="font-weight: 600; color: var(--mc-slate-700); display: block;">{{ post.author.get_full_name|default:post.author.username }}</span>
+                                <time datetime="{{ post.created_at|date:'Y-m-d' }}" style="font-size: 0.75rem;">{{ post.created_at|date:"d M Y" }}</time>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                {% empty %}
+                <div style="grid-column: 1 / -1; text-align: center; padding: 5rem 2rem; border: 1px dashed var(--code-line); border-radius: var(--mc-radius);">
+                    <h3 style="color: var(--mc-dark); font-weight: 700;">No articles published yet.</h3>
+                    <p style="color: var(--code-muted);">Our instructors are currently writing core syllabus guides. Check back soon!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock content %}

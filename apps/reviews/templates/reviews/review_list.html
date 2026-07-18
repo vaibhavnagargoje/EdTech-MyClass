@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Student Reviews &amp; Testimonials - MyClass{% endblock title %}
+
+{% block head %}
+<style>
+    .testimonial-card {
+        background: #fff;
+        border: 1px solid var(--code-line);
+        border-radius: var(--mc-radius);
+        padding: 2rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .testimonial-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 30px rgba(19, 35, 61, 0.12);
+    }
+    .star-rating {
+        color: #f59e0b;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock head %}
+
+{% block content %}
+<main class="code-page">
+    <!-- Hero Header -->
+    <section class="code-hero" style="padding-bottom: 4.5rem; background-color: var(--code-canvas); border-bottom: 1px solid var(--code-line);">
+        <div class="mc-container" style="text-align: center;">
+            <span class="code-eyebrow" style="border: 1px solid var(--mc-orange-100); background-color: #fff;"><span class="code-eyebrow-dot" style="background-color: var(--mc-orange);"></span> Student Reviews</span>
+            <h1 class="code-title" style="max-width: 850px; margin-left: auto; margin-right: auto;">What Our Students Say</h1>
+            <p class="code-lead" style="margin-left: auto; margin-right: auto; color: var(--code-muted);">Read honest reviews and testimonials from learners who built their skills, projects, and careers with MyClass.</p>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="code-section" style="padding: 4.5rem 0;">
+        <div class="mc-container">
+            {% if messages %}
+            <div style="max-width: 650px; margin: 0 auto 2rem;">
+                {% for message in messages %}
+                <div class="mc-alert mc-alert-{{ message.tags }}" style="padding: 1rem; border-radius: var(--mc-radius); margin-bottom: 1rem; font-weight: 500; text-align: center; border: 1px solid var(--mc-green); color: var(--mc-green); background-color: var(--mc-green-50);">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem; margin-bottom: 5rem;">
+                {% for review in reviews %}
+                <div class="testimonial-card">
+                    <div class="star-rating">
+                        {% if review.rating == 5 %}
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        {% elif review.rating == 4 %}
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i>
+                        {% elif review.rating == 3 %}
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
+                        {% elif review.rating == 2 %}
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
+                        {% else %}
+                            <i class="fas fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
+                        {% endif %}
+                    </div>
+                    <blockquote style="font-size: 0.95rem; line-height: 1.6; color: var(--mc-slate-700); margin: 0 0 1.5rem; font-style: italic;">
+                        &ldquo;{{ review.content }}&rdquo;
+                    </blockquote>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        {% if review.student_image %}
+                            <img src="{{ review.student_image.url }}" alt="{{ review.student_name }}" style="width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover;">
+                        {% else %}
+                            <div style="width: 3rem; height: 3rem; border-radius: 50%; background: var(--mc-blue-50); color: var(--mc-blue); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem;">
+                                {{ review.student_name|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+                        <div>
+                            <h4 style="font-size: 1rem; font-weight: 700; color: var(--mc-dark); margin: 0;">{{ review.student_name }}</h4>
+                            <span style="font-size: 0.8rem; color: var(--code-muted);">{{ review.student_title }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 2rem; border: 1px dashed var(--code-line); border-radius: var(--mc-radius);">
+                    <h3 style="color: var(--mc-dark); font-weight: 700;">No reviews published yet.</h3>
+                    <p style="color: var(--code-muted);">Be the first one to share your review below!</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Submission Form Panel -->
+            <div style="max-width: 650px; margin: 0 auto; background: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 3rem 2.5rem; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);">
+                <div style="text-align: center; margin-bottom: 2.5rem;">
+                    <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--mc-dark);">Share Your Review</h2>
+                    <p style="color: var(--code-muted); margin-top: 0.5rem;">Let other learners know how MyClass helped you master coding and deployment.</p>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    {% csrf_token %}
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div>
+                            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--mc-slate-700); margin-bottom: 0.5rem;">Full Name</label>
+                            {{ form.student_name }}
+                            {{ form.student_name.errors }}
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--mc-slate-700); margin-bottom: 0.5rem;">Course / Title</label>
+                            {{ form.student_title }}
+                            {{ form.student_title.errors }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--mc-slate-700); margin-bottom: 0.5rem;">Rating</label>
+                        {{ form.rating }}
+                        {{ form.rating.errors }}
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--mc-slate-700); margin-bottom: 0.5rem;">Your Review</label>
+                        {{ form.content }}
+                        {{ form.content.errors }}
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--mc-slate-700); margin-bottom: 0.5rem;">Upload Photo (Optional)</label>
+                        {{ form.student_image }}
+                        {{ form.student_image.errors }}
+                    </div>
+
+                    <button type="submit" class="mc-btn mc-btn-primary" style="width: 100%; padding: 0.85rem; font-weight: 700; text-align: center; border: none; font-size: 0.95rem; margin-top: 1rem; cursor: pointer;">
+                        Submit Review
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock content %}
