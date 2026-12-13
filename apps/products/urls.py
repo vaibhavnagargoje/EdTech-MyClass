@@ -1,9 +1,12 @@
 from django.urls import path
-from . import views
-from django.contrib import admin
+from django.views.generic import RedirectView
 
-app_name = 'products'  # ADD THIS for best practice
+from . import views
+
+app_name = 'products'
+
 urlpatterns = [
     path("", views.products_plans, name="products"),
-    path("<str:type>/<slug:slug>/", views.product_detail, name="product_detail"),
+    # Old address: course details are public now, at /courses/...
+    path("<str:type>/<slug:slug>/", RedirectView.as_view(pattern_name='course_detail')),
 ]

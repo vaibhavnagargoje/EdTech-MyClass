@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Student Reviews &amp; Testimonials - MyClass{% endblock title %}
+{% block title %}Student reviews{% endblock title %}
 
 {% block head %}
 <style>
@@ -32,7 +32,7 @@
         <div class="mc-container" style="text-align: center;">
             <span class="code-eyebrow" style="border: 1px solid var(--mc-orange-100); background-color: #fff;"><span class="code-eyebrow-dot" style="background-color: var(--mc-orange);"></span> Student Reviews</span>
             <h1 class="code-title" style="max-width: 850px; margin-left: auto; margin-right: auto;">What Our Students Say</h1>
-            <p class="code-lead" style="margin-left: auto; margin-right: auto; color: var(--code-muted);">Read honest reviews and testimonials from learners who built their skills, projects, and careers with MyClass.</p>
+            <p class="code-lead" style="margin-left: auto; margin-right: auto; color: var(--code-muted);">Read honest reviews and testimonials from learners who built their skills, projects, and careers with us.</p>
         </div>
     </section>
 
@@ -49,7 +49,7 @@
             </div>
             {% endif %}
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem; margin-bottom: 5rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 2rem; margin-bottom: 5rem;">
                 {% for review in reviews %}
                 <div class="testimonial-card">
                     <div class="star-rating">
@@ -94,7 +94,7 @@
             <div style="max-width: 650px; margin: 0 auto; background: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 3rem 2.5rem; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);">
                 <div style="text-align: center; margin-bottom: 2.5rem;">
                     <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--mc-dark);">Share Your Review</h2>
-                    <p style="color: var(--code-muted); margin-top: 0.5rem;">Let other learners know how MyClass helped you master coding and deployment.</p>
+                    <p style="color: var(--code-muted); margin-top: 0.5rem;">Let other learners know how we helped you master coding and deployment.</p>
                 </div>
 
                 <form method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1.5rem;">

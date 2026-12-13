@@ -1,0 +1,14 @@
+{# Usage: {% include "partials/field.html" with field=form.city label="City" %} #}
+<div class="{% if wide %}is-wide{% endif %}">
+    <label class="app-label" for="{{ field.id_for_label }}">{{ label|default:field.label }}{% if not field.field.required and show_optional %} <span class="app-muted">(optional)</span>{% endif %}</label>
+    {% if password %}
+    <div class="app-password">
+        {{ field }}
+        <button type="button" data-show-password aria-label="Show password"><i class="fas fa-eye" aria-hidden="true"></i></button>
+    </div>
+    {% else %}
+    {{ field }}
+    {% endif %}
+    {% for error in field.errors %}<p class="app-error">{{ error }}</p>{% endfor %}
+    {% if help %}<p class="app-help">{{ help }}</p>{% endif %}
+</div>

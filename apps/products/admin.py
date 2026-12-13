@@ -160,6 +160,12 @@ class OrderAdmin(admin.ModelAdmin):
     get_product.short_description = 'Product'
     
     actions = ['mark_as_completed', 'mark_as_failed', 'mark_as_cancelled']
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        # Choosing "Completed" here must also give the student access.
+        if obj.status == 'completed':
+            obj.mark_completed()
     
     def mark_as_completed(self, request, queryset):
         for order in queryset:

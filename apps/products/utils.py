@@ -3,9 +3,21 @@ User Subscription Management Utilities
 Helper functions to check user access, manage subscriptions, etc.
 """
 
+from datetime import timedelta
+
 from django.utils import timezone
 from django.db.models import Q
-from .models import UserSubscription, MyProducts, BundledPlan
+from django.http import Http404
+from django.shortcuts import get_object_or_404
+from .models import UserSubscription, MyProducts, BundledPlan, Order
+
+
+def get_item_or_404(type, slug):
+    """Find an active course or bundle from the two values used in our URLs."""
+    models_by_type = {'bundle': BundledPlan, 'product': MyProducts}
+    if type not in models_by_type:
+        raise Http404("Unknown course type")
+    return get_object_or_404(models_by_type[type], slug=slug, is_active=True)
 
 
 class SubscriptionManager:
@@ -61,7 +73,7 @@ class SubscriptionManager:
     
     def get_expiring_soon(self, days=7):
         """Get subscriptions expiring within specified days"""
-        expiry_threshold = timezone.now() + timezone.timedelta(days=days)
+        expiry_threshold = timezone.now() + timedelta(days=days)
         return UserSubscription.objects.filter(
             user=self.user,
             status='active',
@@ -105,26 +117,39 @@ class SubscriptionManager:
             'total_subscriptions': active.count() + expired.count()
         }
     
-    def can_purchase_bundled_plan(self, bundled_plan):
+    def owns(self, item):
         """
-        Check if user can purchase a bundled plan
+        Check if the user already has active access to a course, or to every
+        course in a bundle.
+        """
+        if isinstance(item, BundledPlan):
+            product_ids = set(item.products.values_list('id', flat=True))
+        else:
+            product_ids = {item.id}
+        owned_ids = set(self.get_active_subscriptions().values_list('product_id', flat=True))
+        return bool(product_ids) and product_ids <= owned_ids
+
+    def can_purchase(self, item):
+        """
+        Check if the user can buy a course or a bundle.
         Returns: (can_purchase, message)
         """
-        if not bundled_plan.is_active:
-            return False, "This plan is not available."
-        
-        # Check max purchases limit
-        if bundled_plan.max_purchases_per_user > 0:
-            user_purchases = UserSubscription.objects.filter(
-                user=self.user,
-                bundled_plan=bundled_plan
+        if not item.is_active:
+            return False, "This course is not available."
+
+        if self.owns(item):
+            return False, "You already have access to this course."
+
+        if isinstance(item, BundledPlan) and item.max_purchases_per_user > 0:
+            # Count orders, not subscriptions: one bundle creates several subscriptions.
+            purchases = Order.objects.filter(
+                user=self.user, bundled_plan=item, status='completed'
             ).count()
-            
-            if user_purchases >= bundled_plan.max_purchases_per_user:
-                return False, f"You have reached the maximum purchase limit for this plan."
-        
-        return True, "You can purchase this plan."
-    
+            if purchases >= item.max_purchases_per_user:
+                return False, "You have already bought this plan the maximum number of times."
+
+        return True, ""
+
     def get_products_with_access(self):
         """Get list of product slugs user has access to"""
         active_subscriptions = self.get_active_subscriptions()
@@ -141,7 +166,7 @@ class SubscriptionManager:
 def check_product_access(user, product_slug):
     """
     Decorator helper to check if user has access to a product
-    Usage: has_access, subscription, message = check_product_access(request.user, 'jee-counselling')
+    Usage: has_access, subscription, message = check_product_access(request.user, 'python-course')
     """
     manager = SubscriptionManager(user)
     return manager.access_product(product_slug)
@@ -180,7 +205,7 @@ def send_expiry_notifications():
     Can be run as a cron job or celery task
     """
     # Get subscriptions expiring in 7 days
-    expiry_threshold = timezone.now() + timezone.timedelta(days=7)
+    expiry_threshold = timezone.now() + timedelta(days=7)
     expiring_subscriptions = UserSubscription.objects.filter(
         status='active',
         is_active=True,

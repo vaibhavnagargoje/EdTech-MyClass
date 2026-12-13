@@ -1,0 +1,9 @@
+# {{ SITE_NAME }} by {{ SITE_OWNER }}
+User-agent: *
+Disallow: /dashboard/
+Disallow: /checkout/
+Disallow: /user/
+Allow: /user/login/
+Allow: /user/register/
+
+Sitemap: {{ SITE_URL }}/sitemap.xml

@@ -28,13 +28,32 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
-# Development vs Production Settings
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
-# csrf 
-CSRF_TRUSTED_ORIGINS = os.getenv('CSRF_TRUSTED_ORIGINS', 'http://localhost,http://127.0.0.1').split(',')
+def env_list(name, default=''):
+    """Read a comma separated environment variable as a clean list."""
+    return [item.strip() for item in os.getenv(name, default).split(',') if item.strip()]
 
 
+# Site identity. Templates read these through Edtech.context_processors.site,
+# so the name of the website is changed here (or in .env) and nowhere else.
+SITE_NAME = os.getenv('SITE_NAME', 'Learn')
+SITE_OWNER = os.getenv('SITE_OWNER', 'Dark Basalt')
+SITE_OWNER_URL = os.getenv('SITE_OWNER_URL', 'https://www.darkbasalt.com')
+DOMAIN_NAME = os.getenv('DOMAIN_NAME', 'learn.darkbasalt.com')
+SITE_URL = os.getenv('SITE_URL', f'https://{DOMAIN_NAME}')
+# Leave empty to show only the contact form instead of an email address.
+SUPPORT_EMAIL = os.getenv('SUPPORT_EMAIL', '')
+
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', f'{DOMAIN_NAME},localhost,127.0.0.1')
+if DEBUG:
+    ALLOWED_HOSTS = [*dict.fromkeys([*ALLOWED_HOSTS, 'localhost', '127.0.0.1'])]
+
+# Without the public https:// address in this list every form fails with a 403
+# once the site runs behind an HTTPS proxy.
+CSRF_TRUSTED_ORIGINS = env_list(
+    'CSRF_TRUSTED_ORIGINS',
+    f'https://{DOMAIN_NAME},http://localhost,http://127.0.0.1',
+)
 
 
 INSTALLED_APPS = [
@@ -89,6 +108,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'Edtech.context_processors.site',
             ],
         },
     },
@@ -100,35 +120,36 @@ WSGI_APPLICATION = 'Edtech.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
- 
+DB_ENGINE = os.getenv(
+    'DB_ENGINE',
+    'django.db.backends.mysql' if DEBUG else 'django.db.backends.postgresql',
+)
 
-
-if DEBUG:
-    DATABASES = {  
-            'default': {  
-                'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.mysql'),
-                'NAME': os.getenv('DB_NAME'),
-                'USER': os.getenv('DB_USER'),
-                'PASSWORD': os.getenv('DB_PASSWORD'),
-                'HOST': os.getenv('DB_HOST', '127.0.0.1'),
-                'PORT': os.getenv('DB_PORT', '3306'),
-                'OPTIONS': {
-                    'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"
-                }           
-            }  
-        } 
-
-else:
-    DATABASES = {  
-        'default': {  
-            'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.postgresql'),
-            'NAME': os.getenv('DB_NAME', 'myclass_db'),
-            'USER': os.getenv('DB_USER','postgres'),
-            'PASSWORD': os.getenv('DB_PASSWORD',8806),
-            'HOST': os.getenv('DB_HOST', '127.0.0.1'),
-            'PORT': os.getenv('DB_PORT', '5432'),          
-        }  
+if DB_ENGINE.endswith('sqlite3'):
+    DATABASES = {
+        'default': {
+            'ENGINE': DB_ENGINE,
+            'NAME': os.getenv('DB_NAME') or BASE_DIR / 'db.sqlite3',
+        }
     }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': DB_ENGINE,
+            'NAME': os.getenv('DB_NAME'),
+            'USER': os.getenv('DB_USER'),
+            'PASSWORD': os.getenv('DB_PASSWORD'),
+            'HOST': os.getenv('DB_HOST', '127.0.0.1'),
+            'PORT': os.getenv('DB_PORT', ''),
+        }
+    }
+    if DB_ENGINE.endswith('mysql'):
+        DATABASES['default']['OPTIONS'] = {
+            'charset': 'utf8mb4',
+            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+        }
+
+
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -168,57 +189,50 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
-    # Production Static Files
+# Production Static Files
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        # Hashed, compressed files need `collectstatic`, so only use them in production.
+        'BACKEND': (
+            'django.contrib.staticfiles.storage.StaticFilesStorage'
+            if DEBUG else
+            'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        ),
+    },
+}
 
 
 # Security Settings for Production
-SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
-SECURE_REDIRECT_EXEMPT = []
-# SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-SECURE_SSL_REDIRECT = False
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True  
+# The web server (Nginx) ends HTTPS and tells Django about it with this header.
+# It is what makes password-reset and payment links start with https://.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', 'False').lower() == 'true'
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-
 LOGIN_URL = 'user:login'
-
-# # Email Configuration
-# EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
-# EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
-# EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
-# EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() == 'true'
-# EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
-# EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
-
-
+LOGIN_REDIRECT_URL = 'dashboard:dashboard'
 
 # Email Configuration
 EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
 EMAIL_HOST = os.getenv('EMAIL_HOST')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', 587))
+# Do not let a slow mail server freeze the page for the visitor.
+EMAIL_TIMEOUT = 10
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() == 'true'
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
-
-
-
-
-print("EMAIL_BACKEND:", EMAIL_BACKEND)
-print("EMAIL_HOST:", EMAIL_HOST)
-print("EMAIL_PORT:", EMAIL_PORT)
-print("EMAIL_USE_TLS:", EMAIL_USE_TLS)
-print("EMAIL_HOST_USER:", EMAIL_HOST_USER)
-print("EMAIL_HOST_PASSWORD:", "SET" if EMAIL_HOST_PASSWORD else "NOT SET")
-print("DEFAULT_FROM_EMAIL:", DEFAULT_FROM_EMAIL)
 
 
 # Razorpay Configuration

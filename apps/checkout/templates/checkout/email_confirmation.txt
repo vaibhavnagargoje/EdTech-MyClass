@@ -1,0 +1,12 @@
+{% autoescape off %}Hi {{ name }},
+
+Thank you for your purchase. Your access is ready.
+
+Course: {{ order.item }}
+Order ID: {{ order.order_id }}
+Amount paid: ₹{{ order.final_price|floatformat:"-2" }}
+
+Start learning: {{ course_url }}
+
+{{ site_name }} by {{ site_owner }}
+{% endautoescape %}

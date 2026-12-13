@@ -1,123 +1,43 @@
 {% extends "user/base_user.html" %}
-{% load static %}
 
-{% block title %}My Purchases | EduCounsel{% endblock %}
-
-{% block breadcrumbs %}
-<div class="bg-white rounded-2xl shadow-sm px-6 py-4 flex items-center space-x-2 text-sm text-gray-600">
-	<a href="{% url 'dashboard:dashboard' %}" class="flex items-center hover:text-primary transition-colors duration-300">
-		<i class="fas fa-home mr-1"></i>Dashboard
-	</a>
-	<i class="fas fa-chevron-right text-gray-400 text-xs"></i>
-	<a href="{% url 'user:overview' %}" class="hover:text-primary transition-colors duration-300">Profile</a>
-	<i class="fas fa-chevron-right text-gray-400 text-xs"></i>
-	<span class="text-primary font-semibold">My Purchases</span>
-</div>
-{% endblock %}
+{% block title %}My Purchases{% endblock %}
 
 {% block content %}
-<div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 animate-fade-in-up">
-	<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
-		<div>
-			<h1 class="text-2xl font-bold text-dark">My Purchases</h1>
-			<p class="text-gray-600 mt-1">View your course purchases and downloaded resources.</p>
-		</div>
-		<div class="flex flex-col sm:flex-row gap-3">
-			<button type="button" class="inline-flex items-center bg-white hover:bg-light text-primary border-2 border-primary px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
-				<i class="fas fa-filter mr-2"></i>Filter
-			</button>
-			<button type="button" class="inline-flex items-center bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
-				<i class="fas fa-download mr-2"></i>Export
-			</button>
-		</div>
-	</div>
+<div class="app-header"><h1 class="app-title">My Purchases</h1></div>
 
-	{% if orders %}
-    <div class="space-y-6">
-        {% for order in orders %}
-        <div class="bg-white border border-gray-100 rounded-xl p-6 hover:shadow-md transition-shadow duration-300">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4 border-b border-gray-100 pb-4">
-                <div>
-                    <span class="text-sm text-gray-500">Order ID: <span class="font-mono font-medium text-gray-700">{{ order.order_id }}</span></span>
-                    <p class="text-xs text-gray-400 mt-1">{{ order.created_at|date:"F j, Y, g:i a" }}</p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <span class="px-3 py-1 rounded-full text-xs font-medium 
-                        {% if order.status == 'completed' %}bg-green-100 text-green-700
-                        {% elif order.status == 'pending' %}bg-yellow-100 text-yellow-700
-                        {% elif order.status == 'failed' %}bg-red-100 text-red-700
-                        {% else %}bg-gray-100 text-gray-700{% endif %}">
-                        {{ order.get_status_display }}
-                    </span>
-                    <span class="font-bold text-lg text-gray-900">₹{{ order.final_price }}</span>
-                </div>
-            </div>
-            
-            <div class="flex items-start gap-4">
-                <div class="w-20 h-20 bg-gray-100 rounded-lg flex-shrink-0 overflow-hidden">
-                    {% if order.product %}
-                        {% if order.product.thumbnail %}
-                            <img src="{{ order.product.thumbnail.url }}" alt="{{ order.product.name }}" class="w-full h-full object-cover">
-                        {% else %}
-                            <div class="w-full h-full flex items-center justify-center text-gray-400"><i class="fas fa-cube"></i></div>
-                        {% endif %}
-                    {% elif order.bundled_plan %}
-                        {% if order.bundled_plan.thumbnail %}
-                            <img src="{{ order.bundled_plan.thumbnail.url }}" alt="{{ order.bundled_plan.name }}" class="w-full h-full object-cover">
-                        {% else %}
-                            <div class="w-full h-full flex items-center justify-center text-gray-400"><i class="fas fa-layer-group"></i></div>
-                        {% endif %}
-                    {% endif %}
-                </div>
-                
-                <div class="flex-1">
-                    <h3 class="font-bold text-gray-900 text-lg mb-1">
-                        {% if order.product %}
-                            {{ order.product.name }}
-                        {% elif order.bundled_plan %}
-                            {{ order.bundled_plan.name }}
-                        {% else %}
-                            Unknown Item
-                        {% endif %}
-                    </h3>
-                    <p class="text-sm text-gray-600 mb-2">
-                        {% if order.product %}
-                            {{ order.product.short_description|truncatechars:100 }}
-                        {% elif order.bundled_plan %}
-                            {{ order.bundled_plan.short_description|truncatechars:100 }}
-                        {% endif %}
-                    </p>
-                    
-                    {% if order.status == 'completed' %}
-                    <div class="flex gap-3 mt-3">
-                        <a href="#" class="text-sm text-primary hover:text-primary/80 font-medium flex items-center">
-                            <i class="fas fa-play-circle mr-1"></i> Access Content
-                        </a>
-                        <a href="#" class="text-sm text-gray-500 hover:text-gray-700 flex items-center">
-                            <i class="fas fa-file-invoice mr-1"></i> Invoice
-                        </a>
-                    </div>
-                    {% elif order.status == 'pending' %}
-                     <a href="#" class="text-sm text-white bg-primary px-4 py-2 rounded-lg hover:bg-primary/90 font-medium inline-flex items-center mt-2">
-                        Complete Payment
-                    </a>
-                    {% endif %}
-                </div>
-            </div>
+{% if orders %}
+<div class="app-card">
+    {% for order in orders %}
+    <div class="app-row">
+        {% if order.item.thumbnail %}
+        <img src="{{ order.item.thumbnail.url }}" alt="" class="app-thumb">
+        {% else %}
+        <span class="app-thumb" aria-hidden="true"><i class="fas fa-book-open"></i></span>
+        {% endif %}
+        <div class="app-row-text">
+            <strong>{{ order.item.name|default:"Course" }}</strong>
+            <span class="app-muted">₹{{ order.final_price|floatformat:"-2" }} &middot; {{ order.created_at|date:"j M Y" }} &middot; {{ order.order_id }}</span>
         </div>
-        {% endfor %}
+        {% if order.access %}
+            <span class="app-badge is-green">Active until {{ order.access.expiry_date|date:"j M Y" }}</span>
+            <a href="{% url 'dashboard:dashboard' %}?course={{ order.access.product_id }}" class="mc-btn mc-btn-secondary mc-btn-sm">Open course</a>
+        {% elif order.status == 'completed' %}
+            <span class="app-badge">Access ended</span>
+        {% elif order.status == 'pending' or order.status == 'processing' %}
+            <span class="app-badge is-amber">Not paid</span>
+            <a href="{% url 'checkout:checkout_view' type=order.item.kind slug=order.item.slug %}" class="mc-btn mc-btn-primary mc-btn-sm">Complete payment</a>
+        {% else %}
+            <span class="app-badge">{{ order.get_status_display }}</span>
+        {% endif %}
     </div>
-    {% else %}
-	<div class="text-center py-16">
-		<div class="w-24 h-24 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-4">
-			<i class="fas fa-shopping-bag text-accent text-4xl"></i>
-		</div>
-		<h2 class="text-lg font-semibold text-dark mb-2">No purchases yet</h2>
-		<p class="text-gray-500 mb-6">Start your learning journey by browsing our courses and personalized counselling plans.</p>
-		<a href="{% url 'dashboard:products:products' %}" class="inline-flex bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-xl font-semibold items-center shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
-			<i class="fas fa-search mr-2"></i>Browse Courses
-		</a>
-	</div>
-    {% endif %}
+    {% endfor %}
 </div>
+{% else %}
+<div class="app-card app-empty">
+    <i class="fas fa-bag-shopping" aria-hidden="true"></i>
+    <h2>No purchases yet</h2>
+    <p>Courses you buy will be listed here.</p>
+    <a href="{% url 'dashboard:products:products' %}" class="mc-btn mc-btn-primary">Browse courses</a>
+</div>
+{% endif %}
 {% endblock %}

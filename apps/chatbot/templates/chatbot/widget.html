@@ -1,14 +1,14 @@
 <section class="mc-chat" data-chat-endpoint="{% url 'chatbot:reply' %}">
-    <button class="mc-chat-toggle" type="button" aria-expanded="false" aria-controls="mcChatPanel" title="Ask MyClass">
+    <button class="mc-chat-toggle" type="button" aria-expanded="false" aria-controls="mcChatPanel" title="Ask a question">
         <i class="fas fa-comment-dots" aria-hidden="true"></i>
-        <span class="mc-chat-toggle-label">Ask MyClass</span>
+        <span class="mc-chat-toggle-label">Ask a question</span>
     </button>
 
-    <div class="mc-chat-panel" id="mcChatPanel" role="dialog" aria-label="MyClass chat assistant" aria-hidden="true">
+    <div class="mc-chat-panel" id="mcChatPanel" role="dialog" aria-label="{{ SITE_NAME }} assistant" aria-hidden="true">
         <div class="mc-chat-header">
             <div class="mc-chat-identity">
                 <span class="mc-chat-avatar"><i class="fas fa-robot" aria-hidden="true"></i></span>
-                <span><strong>MyClass Assistant</strong><small>Course questions and quick help</small></span>
+                <span><strong>{{ SITE_NAME }} assistant</strong><small>Course questions and quick help</small></span>
             </div>
             <button class="mc-chat-close" type="button" aria-label="Close chat" title="Close chat"><i class="fas fa-xmark" aria-hidden="true"></i></button>
         </div>
@@ -85,7 +85,7 @@
             const payload = await response.json();
             appendMessage(payload.reply || payload.error || 'I could not answer that just now. Please try again.', 'bot');
         } catch (error) {
-            appendMessage('I could not connect just now. Please try again or use the enquiry form below.', 'bot');
+            appendMessage('I could not connect just now. Please try again or use the Contact page.', 'bot');
         } finally {
             input.disabled = false;
             input.focus();

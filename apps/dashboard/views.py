@@ -1,77 +1,57 @@
-from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
 from django.utils import timezone
 
 from apps.course_delivery.views import (
-    get_user_enrolled_products,
-    get_sessions_for_user,
+    get_deliverables_for_user,
     get_resources_for_user,
-    get_deliverables_for_user
+    get_sessions_for_user,
+    get_user_enrolled_products,
 )
-from apps.products.models import MyProducts
+from apps.products.utils import SubscriptionManager
 
 
-@login_required(login_url='user:login')
+@login_required
 def dashboard(request):
     """
-    Main dashboard view that shows course content based on user's enrollments.
-    Supports switching between enrolled courses via query parameter.
+    "My Learning": everything for one course of the student.
+    Students with several courses switch between them with ?course=<id>.
+    Without it, the course with the running or next class is shown.
     """
     user = request.user
-    
-    # Get all enrolled products for the user
-    enrolled_products = get_user_enrolled_products(user)
-    
-    # Determine which product to show (from query param or first enrolled)
-    selected_product_id = request.GET.get('course')
-    active_product = None
-    
-    if selected_product_id:
-        try:
-            active_product = next(
-                (p for p in enrolled_products if str(p.id) == selected_product_id),
-                None
-            )
-        except (ValueError, StopIteration):
-            pass
-    
-    # Default to first enrolled product if none selected
-    if not active_product and enrolled_products:
-        active_product = enrolled_products[0]
-    
+    courses = get_user_enrolled_products(user)
+    if not courses:
+        return render(request, 'dashboard/dashboard.html', {'courses': []})
+
     now = timezone.now()
-    
-    # Initialize empty data
-    live_sessions = []
-    upcoming_sessions = []
-    completed_sessions = []
-    resources = []
-    deliverables = []
-    
-    if active_product:
-        # Get sessions for the active product
-        all_sessions = get_sessions_for_user(user, active_product)
-        
-        # Categorize sessions by status
-        live_sessions = [s for s in all_sessions if s.start_time <= now <= s.end_time]
-        upcoming_sessions = [s for s in all_sessions if s.start_time > now][:5]
-        completed_sessions = [s for s in all_sessions if s.end_time < now and s.recording_url][:10]
-        
-        # Get resources and deliverables
-        resources = get_resources_for_user(user, active_product)[:10]
-        deliverables = get_deliverables_for_user(user, active_product)[:5]
-    
-    context = {
-        'enrolled_products': enrolled_products,
-        'active_product': active_product,
-        'live_sessions': live_sessions,
-        'upcoming_sessions': upcoming_sessions,
-        'completed_sessions': completed_sessions,
+    all_sessions = get_sessions_for_user(user)  # sorted by start time
+    next_class = next((session for session in all_sessions if session.end_time >= now), None)
+
+    wanted = request.GET.get('course')
+    course = next(
+        (item for item in courses if str(item.id) == wanted),
+        next_class.product if next_class else courses[0],
+    )
+    sessions = [session for session in all_sessions if session.product_id == course.id]
+    live = [session for session in sessions if session.start_time <= now <= session.end_time]
+    upcoming = [session for session in sessions if session.start_time > now][:5]
+    recordings = [session for session in reversed(sessions) if session.end_time < now and session.recording_url][:10]
+    resources = get_resources_for_user(user, course)
+    documents = get_deliverables_for_user(user, course)
+
+    access = (
+        SubscriptionManager(user).get_active_subscriptions()
+        .filter(product=course).order_by('-expiry_date').first()
+    )
+
+    return render(request, 'dashboard/dashboard.html', {
+        'courses': courses,
+        'course': course,
+        'access': access,
+        'live_sessions': live,
+        'upcoming_sessions': upcoming,
+        'recordings': recordings,
         'resources': resources,
-        'deliverables': deliverables,
-        'has_enrollments': len(enrolled_products) > 0,
-    }
-    
-    return render(request, 'dashboard/dashboard.html', context)
-
-
+        'documents': documents,
+        'is_empty': not (live or upcoming or recordings or resources or documents),
+    })

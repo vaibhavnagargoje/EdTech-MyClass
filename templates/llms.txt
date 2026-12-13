@@ -1,0 +1,12 @@
+# {{ SITE_NAME }} by {{ SITE_OWNER }}
+
+> Live coding classes and project-based courses, based in Pune, India.
+
+## Pages
+- [Home]({{ SITE_URL }}/)
+- [Courses]({{ SITE_URL }}/batches-and-explore/): current courses, learning plans and prices
+- [About us]({{ SITE_URL }}/about-us/)
+- [Blog]({{ SITE_URL }}/blog/)
+- [Contact]({{ SITE_URL }}/contact/)
+- [Terms of service]({{ SITE_URL }}/terms-of-service/)
+- [Privacy policy]({{ SITE_URL }}/privacy-policy/)

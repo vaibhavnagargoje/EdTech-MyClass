@@ -1,35 +1,15 @@
 {% extends "dashboard/core_base.html" %}
-{% load static %}
 
-{% block title %}Access Denied | EduCounsel{% endblock title %}
-
-{% block head %}
-<link href="{% static 'home/css/style.css' %}" rel="stylesheet">
-{% endblock head %}
+{% block title %}No access{% endblock title %}
 
 {% block content %}
-<div class="flex-1 ml-64 p-6">
-    <div class="max-w-2xl mx-auto">
-        <div class="bg-white rounded-xl shadow-lg overflow-hidden text-center py-16 px-8">
-            <div class="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <i class="fas fa-lock text-red-600 text-4xl"></i>
-            </div>
-            <h1 class="text-3xl font-bold text-gray-900 mb-4">Access Denied</h1>
-            <p class="text-gray-600 mb-8">
-                You don't have permission to access this content. 
-                This could be because you're not enrolled in the required course or 
-                this content is restricted to specific users.
-            </p>
-            <div class="space-y-4">
-                <a href="{% url 'dashboard:dashboard' %}" 
-                   class="inline-flex items-center justify-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition duration-300">
-                    <i class="fas fa-home mr-2"></i>Go to Dashboard
-                </a>
-                <p class="text-sm text-gray-500">
-                    Need access? <a href="#" class="text-blue-600 hover:text-blue-800">Contact support</a>
-                </p>
-            </div>
-        </div>
+<div class="app-card app-empty">
+    <i class="fas fa-lock" aria-hidden="true"></i>
+    <h2>You do not have access to this page</h2>
+    <p>It belongs to a course you have not joined, or your access has ended.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;">
+        <a href="{% url 'dashboard:products:products' %}" class="mc-btn mc-btn-primary">Browse courses</a>
+        <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-ghost">Contact us</a>
     </div>
 </div>
 {% endblock content %}

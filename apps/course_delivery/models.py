@@ -1,3 +1,5 @@
+from urllib.parse import parse_qs, quote, urlparse
+
 from django.db import models
 from django.contrib.auth.models import User
 from apps.products.models import MyProducts
@@ -102,6 +104,35 @@ class CourseResource(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.get_resource_type_display()})"
+
+    @property
+    def embed_url(self):
+        """
+        Turn a normal YouTube or Vimeo link into one that can play inside a page.
+        Returns '' when the link is not a video we can embed.
+        """
+        if not self.video_url:
+            return ''
+        parts = urlparse(self.video_url)
+        host = (parts.hostname or '').removeprefix('www.').removeprefix('m.')
+        path = [piece for piece in parts.path.split('/') if piece]
+
+        video_id = ''
+        if host == 'youtu.be' and path:
+            video_id = path[0]
+        elif host in ('youtube.com', 'youtube-nocookie.com'):
+            if path and path[0] in ('embed', 'shorts', 'live') and len(path) > 1:
+                video_id = path[1]
+            else:
+                video_id = parse_qs(parts.query).get('v', [''])[0]
+        if video_id:
+            return f'https://www.youtube-nocookie.com/embed/{quote(video_id, safe="")}'
+
+        if host == 'player.vimeo.com':
+            return self.video_url
+        if host == 'vimeo.com' and path and path[-1].isdigit():
+            return f'https://player.vimeo.com/video/{path[-1]}'
+        return ''
 
 
 class StudentDeliverable(models.Model):

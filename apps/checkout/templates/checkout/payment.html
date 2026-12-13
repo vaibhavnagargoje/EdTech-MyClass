@@ -1,49 +1,52 @@
-{% extends "base.html" %}
+{% extends "dashboard/core_base.html" %}
+
+{% block title %}Payment{% endblock %}
+
 {% block content %}
-<style>
-    .razorpay-payment-button {
-        background-color: #16a34a !important; /* Green-600 */
-        color: white;
-        font-weight: bold;
-        padding: 12px 24px;
-        border-radius: 0.5rem;
-        border: none;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        width: 100%;
-        font-size: 1rem;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    }
-    .razorpay-payment-button:hover {
-        background-color: #15803d !important; /* Green-700 */
-        transform: translateY(-2px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    }
-</style>
-<div class="flex justify-center items-center min-h-screen bg-gray-50 pt-20 pb-12 px-4">
-    <div class="bg-white p-6 sm:p-8 rounded-lg shadow-md text-center max-w-md w-full">
-        <h2 class="text-xl sm:text-2xl font-bold mb-3 sm:mb-4 text-gray-800">Complete Your Payment</h2>
-        <p class="mb-5 sm:mb-6 text-sm sm:text-base text-gray-600">You are about to pay <span class="font-bold">₹{{ order.final_price }}</span> for {{ item.name }}</p>
-        
-        <form action="{{ callback_url }}" method="POST" id="razorpay-form">
-            {% csrf_token %}
-            <script
-                src="https://checkout.razorpay.com/v1/checkout.js"
-                data-key="{{ razorpay_merchant_key }}"
-                data-amount="{{ razorpay_amount }}"
-                data-currency="{{ currency }}"
-                data-order_id="{{ razorpay_order_id }}"
-                data-buttontext="Pay Now"
-                data-name="MyCounselling"
-                data-description="Payment for {{ item.name }}"
-                data-prefill.name="{{ request.user.get_full_name }}"
-                data-prefill.email="{{ request.user.email }}"
-                data-theme.color="#16a34a"
-            ></script>
-            <input type="hidden" custom="Hidden Element" name="hidden">
-        </form>
-        
-        <p class="mt-4 text-sm text-gray-500">Secure payment via Razorpay</p>
-    </div>
+<div class="app-card app-empty">
+    <i class="fas fa-lock" aria-hidden="true"></i>
+    <h2>Pay ₹{{ order.final_price|floatformat:"-2" }}</h2>
+    <p>{{ item.name }}. The payment window opens by itself. If it does not, press the button.</p>
+    <button type="button" id="payButton" class="mc-btn mc-btn-primary">Pay now</button>
+    <p style="margin:1.25rem 0 0;"><a href="{% url 'checkout:checkout_view' type=item.kind slug=item.slug %}" class="app-link">Back to checkout</a></p>
 </div>
+
+<form id="paymentResult" method="post" action="{% url 'checkout:payment_success' %}" hidden>
+    {% csrf_token %}
+    <input type="hidden" name="razorpay_order_id">
+    <input type="hidden" name="razorpay_payment_id">
+    <input type="hidden" name="razorpay_signature">
+</form>
+{% endblock %}
+
+{% block script %}
+{{ razorpay_options|json_script:"razorpayOptions" }}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(() => {
+    const button = document.getElementById('payButton');
+    const form = document.getElementById('paymentResult');
+    const options = JSON.parse(document.getElementById('razorpayOptions').textContent);
+
+    // Razorpay calls this after a successful payment. The server checks the signature.
+    options.handler = (response) => {
+        button.disabled = true;
+        button.textContent = 'Confirming payment...';
+        ['razorpay_order_id', 'razorpay_payment_id', 'razorpay_signature'].forEach((name) => {
+            form.elements[name].value = response[name] || '';
+        });
+        form.submit();
+    };
+
+    const pay = () => {
+        if (typeof Razorpay === 'undefined') {
+            alert('The payment window could not load. Please check your internet connection and reload the page.');
+            return;
+        }
+        new Razorpay(options).open();
+    };
+    button.addEventListener('click', pay);
+    if (typeof Razorpay !== 'undefined') pay();
+})();
+</script>
 {% endblock %}

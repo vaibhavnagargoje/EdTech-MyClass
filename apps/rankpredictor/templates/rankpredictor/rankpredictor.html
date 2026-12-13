@@ -1,18 +1,14 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Rank Predictor – NEET, JEE, MHT-CET 2026 | Free AI Tool - E-Counselling{% endblock %}
+{% block title %}Rank Predictor – NEET, JEE, MHT-CET 2026 | Free AI Tool{% endblock %}
 
 {% block meta_description %}Free AI-powered rank predictor for NEET, JEE Main, MHT-CET 2026. Predict your exam rank from score with 95%+ accuracy. Based on 5+ years historical data. Instant results, no registration.{% endblock %}
 
 {% block meta_keywords %}rank predictor, NEET rank predictor, JEE rank predictor 2026, MHT-CET rank predictor, rank predictor by marks, NEET rank from score, JEE Main rank calculator, CET rank predictor Maharashtra, free rank predictor India, exam rank calculator, NEET score to rank converter, JEE percentile to rank, predict my NEET rank, rank prediction tool{% endblock %}
 
-{% block canonical_url %}https://ecounselling.live/rankpredictor/{% endblock %}
-
-{% block og_title %}Free Rank Predictor – NEET, JEE, MHT-CET 2026 | E-Counselling{% endblock %}
+{% block og_title %}Free Rank Predictor – NEET, JEE, MHT-CET 2026{% endblock %}
 {% block og_description %}Predict your NEET, JEE, MHT-CET rank instantly from your score. AI-powered with 95%+ accuracy. Free to use, no registration!{% endblock %}
-{% block og_url %}https://ecounselling.live/rankpredictor/{% endblock %}
-
 {% block twitter_title %}Rank Predictor – NEET, JEE, MHT-CET 2026{% endblock %}
 {% block twitter_description %}Free AI rank predictor. Enter your score, get predicted rank for NEET, JEE, MHT-CET. 95% accuracy based on historical data!{% endblock %}
 
@@ -21,9 +17,9 @@
 {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "E-Counselling Rank Predictor",
+    "name": "{{ SITE_NAME }} Rank Predictor",
     "description": "AI-powered rank predictor tool for NEET, JEE, MHT-CET. Predict your exam rank from score with 95%+ accuracy based on historical data.",
-    "url": "https://ecounselling.live/rankpredictor/",
+    "url": "{{ SITE_URL }}/rankpredictor/",
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "Web Browser",
     "offers": {
@@ -39,14 +35,14 @@
     },
     "provider": {
         "@type": "EducationalOrganization",
-        "name": "E-Counselling",
-        "url": "https://ecounselling.live"
+        "name": "{{ SITE_NAME }}",
+        "url": "{{ SITE_URL }}"
     },
     "breadcrumb": {
         "@type": "BreadcrumbList",
         "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://ecounselling.live/"},
-            {"@type": "ListItem", "position": 2, "name": "Rank Predictor", "item": "https://ecounselling.live/rankpredictor/"}
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": "{{ SITE_URL }}/"},
+            {"@type": "ListItem", "position": 2, "name": "Rank Predictor", "item": "{{ SITE_URL }}/rankpredictor/"}
         ]
     }
 }

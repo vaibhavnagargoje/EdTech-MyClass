@@ -179,6 +179,7 @@
 }
 
 .code-trust-list li:nth-child(2n) { border-right: 0; }
+.code-section-heading.is-centered { text-align: center; }
 .code-trust-list i { color: var(--code-orange); }
 
 .code-section { padding: 5.5rem 0; }
@@ -230,7 +231,13 @@
   gap: 1rem;
 }
 
+.code-path:hover { box-shadow: 0 14px 30px rgba(19, 35, 61, 0.12); }
+.code-path:hover .code-course-link { color: var(--code-blue); }
+.code-path:focus-within { outline: 2px solid var(--code-blue); outline-offset: 2px; }
+.code-path-more { display: inline-block; margin-top: 1rem; color: var(--code-blue); font-size: 0.875rem; font-weight: 700; }
+
 .code-path {
+  position: relative;
   min-height: 235px;
   padding: 1.5rem;
   border: 1px solid var(--code-line);
@@ -273,7 +280,15 @@
   line-height: 1.65;
 }
 
+/* The link in the title covers the whole card; the button stays above it. */
+.code-course-link { color: inherit; text-decoration: none; }
+.code-course-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.code-course-card:hover .code-course-link { color: var(--code-blue); }
+.code-course-card:focus-within { outline: 2px solid var(--code-blue); outline-offset: 2px; }
+.code-course-footer .mc-btn { position: relative; z-index: 2; }
+
 .code-course-card {
+  position: relative;
   display: flex;
   min-height: 320px;
   flex-direction: column;
@@ -409,7 +424,7 @@
 }
 
 @media (min-width: 768px) {
-  .code-section-heading { grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr); }
+  .code-section-heading:not(.is-centered) { grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr); }
   .code-learning-grid { grid-template-columns: repeat(4, 1fr); }
   .code-learning-step { min-height: 200px; padding: 1.75rem 1.5rem; border-right: 1px solid rgba(255, 255, 255, 0.22); border-bottom: 0; }
   .code-learning-step:last-child { border-right: 0; }
@@ -419,6 +434,8 @@
 @media (min-width: 1024px) {
   .code-hero-grid { grid-template-columns: minmax(0, 1.1fr) minmax(420px, 0.9fr); }
   .code-path-grid { grid-template-columns: repeat(4, 1fr); }
+  .code-trust-list { grid-template-columns: repeat(4, 1fr); }
+  .code-trust-list li:nth-child(2) { border-right: 1px solid var(--code-line); }
   .code-course-grid { grid-template-columns: repeat(3, 1fr); }
   .code-contact-grid { grid-template-columns: minmax(0, 0.9fr) minmax(420px, 0.85fr); gap: 5rem; }
 }

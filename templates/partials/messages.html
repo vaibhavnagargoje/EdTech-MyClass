@@ -1,0 +1,6 @@
+{% for message in messages %}
+<div class="app-message is-{{ message.level_tag }}" role="status">
+    <i class="fas {% if message.level_tag == 'error' %}fa-circle-exclamation{% elif message.level_tag == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}" aria-hidden="true"></i>
+    <span>{{ message }}</span>
+</div>
+{% endfor %}

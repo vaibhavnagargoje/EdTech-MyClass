@@ -1,298 +1,122 @@
 {% extends "dashboard/core_base.html" %}
-{% load static %}
 
-{% block title %}Dashboard | MyClass{% endblock title %}
-{% block head %}
-<meta name="description" content="Your MyClass Student Dashboard — track classes, recordings, and resources.">
-{% endblock head %}
-
+{% block title %}My Learning{% endblock title %}
 
 {% block content %}
-
-    
-
-    <!-- Main Container -->
-       
-
-        <!-- Main Content Area -->
-        <div class="flex-1 lg:ml-64 p-4 lg:p-6 w-full">
-            
-            
-
-            <!-- Banner Slider -->
-            
-
-            <!-- Course Selector Dropdown -->
-            {% if has_enrollments %}
-            <div class="mb-6">
-                <div class="bg-white rounded-xl shadow-lg p-4">
-                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                        <div class="flex flex-col md:flex-row items-start md:items-center space-y-2 md:space-y-0 md:space-x-4 w-full md:w-auto">
-                            <label for="courseSelector" class="text-gray-700 font-medium whitespace-nowrap">
-                                <i class="fas fa-graduation-cap text-blue-600 mr-2"></i>
-                                Select Enrolletment:
-                            </label>
-                            <select id="courseSelector" 
-                                    onchange="switchCourse(this.value)"
-                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5 w-full md:min-w-[250px]">
-                                {% for product in enrolled_products %}
-                                <option value="{{ product.id }}" {% if active_product.id == product.id %}selected{% endif %}>
-                                    {{ product.name }}
-                                </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        {% if active_product %}
-                        <div class="text-sm text-gray-500 w-full md:w-auto text-right">
-                        
-                        </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-
-            <!-- Counselling Progress & Upcoming Sessions -->
-            <div class="bg-white rounded-xl shadow-lg p-6 mb-6 animate-fade-in-up">
-                <div class="flex items-center justify-between mb-6">
-                    <div>
-                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Your Learning Progress</h2>
-                    <p class="text-gray-600">Track sessions, recordings, and course materials</p>
-                </div>
-                    <div class="flex space-x-3">
-                       
-                        <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition duration-300 flex items-center">
-                            <i class="fas fa-calendar-alt mr-2"></i>
-                            Schedule
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
-                    <!-- Live Sessions Alert -->
-                    {% if live_sessions %}
-                    <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-                        <div class="flex items-center mb-3">
-                            <span class="relative flex h-3 w-3 mr-2">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-                            </span>
-                            <h3 class="text-lg font-semibold text-red-800">Live Now!</h3>
-                        </div>
-                        <div class="grid grid-cols-1 gap-4">
-                            {% for session in live_sessions %}
-                            <div class="bg-white p-4 rounded-lg border border-red-300 shadow-sm">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full animate-pulse">● LIVE</span>
-                                    <span class="text-sm text-gray-600">{{ session.get_meeting_platform_display }}</span>
-                                </div>
-                                <h4 class="font-semibold text-gray-900 mb-2">{{ session.title }}</h4>
-                                <p class="text-sm text-gray-600 mb-3">{{ session.description|truncatewords:15 }}</p>
-                                <a href="{{ session.meeting_link }}" target="_blank" 
-                                   class="block w-full text-center bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg transition duration-300">
-                                    <i class="fas fa-video mr-2"></i>Join Now
-                                </a>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    {% endif %}
-
-                    <!-- Upcoming Sessions -->
-                    {% if upcoming_sessions %}
-                    <div>
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Upcoming Live Sessions</h3>
-                        <div class="grid grid-cols-1 gap-4">
-                            {% for session in upcoming_sessions %}
-                            <div class=" bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-lg border border-blue-200">
-                                <div class="flex items-center justify-between mb-3">
-                                    <span class="bg-blue-500 text-white text-xs px-2 py-1 rounded-full">{{ session.status }}</span>
-                                    <span class="text-sm text-gray-600">{{ session.start_time|date:"D, M d H:i" }}</span>
-                                </div>
-                                <h4 class="font-semibold text-gray-900 mb-2">{{ session.title }}</h4>
-                                <p class="text-sm text-gray-600 mb-3">
-                                    <i class="fas fa-{{ session.meeting_platform }} mr-1"></i>
-                                    {{ session.get_meeting_platform_display }}
-                                </p>
-                                <a href="{% url 'dashboard:course_delivery:session_detail' session.id %}" 
-                                   class="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg transition duration-300">
-                                    View Details
-                                </a>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    {% endif %}
-
-                    <!-- Completed Sessions with Recordings -->
-                    {% if completed_sessions %}
-                    <div>
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4">
-                            <i class="fas fa-play-circle text-green-600 mr-2"></i>Session Recordings
-                        </h3>
-                        <div class="grid grid-cols-1 gap-4">
-                            {% for session in completed_sessions %}
-                            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                                <h4 class="font-medium text-gray-900 mb-2 truncate">{{ session.title }}</h4>
-                                <p class="text-xs text-gray-500 mb-3">{{ session.end_time|date:"M d, Y" }}</p>
-                                <a href="{{ session.recording_url }}" target="_blank" 
-                                   class="text-blue-600 hover:text-blue-800 text-sm flex items-center">
-                                    <i class="fas fa-play mr-1"></i> Watch Recording
-                                </a>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    {% endif %}
-                </div>
-
-                <!-- Course Resources -->
-                {% if resources %}
-                <div class="mb-6">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">
-                        <i class="fas fa-folder-open text-yellow-600 mr-2"></i>Course Materials
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {% for resource in resources %}
-                        <div class="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                            <div class="flex items-start space-x-3">
-                                <div class="flex-shrink-0">
-                                    {% if resource.resource_type == 'video' %}
-                                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                                        <i class="fas fa-video text-red-600"></i>
-                                    </div>
-                                    {% elif resource.resource_type == 'document' %}
-                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                                        <i class="fas fa-file-pdf text-blue-600"></i>
-                                    </div>
-                                    {% else %}
-                                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                                        <i class="fas fa-sticky-note text-green-600"></i>
-                                    </div>
-                                    {% endif %}
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <h4 class="font-medium text-gray-900 truncate">{{ resource.title }}</h4>
-                                    <p class="text-sm text-gray-500">{{ resource.get_resource_type_display }}</p>
-                                </div>
-                            </div>
-                            <a href="{% url 'dashboard:course_delivery:resource_detail' resource.id %}" 
-                               class="mt-3 block text-center text-blue-600 hover:text-blue-800 text-sm">
-                                View Resource →
-                            </a>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
-
-                <!-- Student Deliverables -->
-                {% if deliverables %}
-                <div class="mb-6">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">
-                        <i class="fas fa-file-download text-purple-600 mr-2"></i>Your Documents
-                    </h3>
-                    <div class="bg-purple-50 rounded-lg border border-purple-200 overflow-hidden">
-                        <table class="min-w-full divide-y divide-purple-200">
-                            <thead class="bg-purple-100">
-                                <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-purple-800 uppercase">Document</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-purple-800 uppercase">Date</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-purple-800 uppercase">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-purple-100">
-                                {% for deliverable in deliverables %}
-                                <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="flex items-center">
-                                            <i class="fas fa-file-alt text-purple-500 mr-3"></i>
-                                            <span class="text-gray-900">{{ deliverable.title }}</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {{ deliverable.created_at|date:"M d, Y" }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <a href="{{ deliverable.file_upload.url }}" download 
-                                           class="text-purple-600 hover:text-purple-800">
-                                            <i class="fas fa-download mr-1"></i> Download
-                                        </a>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                {% endif %}
-
-            </div>
-
-            <!-- Dashboard Cards -->
-                   <!-- Coding Quick Links -->
-
-
-
-        </div>
+<div class="app-header">
+    <div>
+        <h1 class="app-title">Hi, {{ user.first_name|default:user.username }}</h1>
+        {% if course %}
+        <p class="app-subtitle">
+            {{ course.name }}{% if access %} &middot; access until {{ access.expiry_date|date:"j M Y" }}{% endif %}
+        </p>
+        {% endif %}
     </div>
+    {% if courses|length > 1 %}
+    <form method="get">
+        <label class="sr-only" for="courseSelect">Choose a course</label>
+        <select id="courseSelect" name="course" class="app-input" onchange="this.form.submit()">
+            {% for item in courses %}
+            <option value="{{ item.id }}" {% if item.id == course.id %}selected{% endif %}>{{ item.name }}</option>
+            {% endfor %}
+        </select>
+        <noscript><button type="submit" class="mc-btn mc-btn-ghost">Open</button></noscript>
+    </form>
+    {% endif %}
+</div>
 
-    
-    {% endblock content %}
+{% if not courses %}
+<div class="app-card app-empty">
+    <i class="fas fa-book-open" aria-hidden="true"></i>
+    <h2>You have no courses yet</h2>
+    <p>Choose a course to start. Your classes, recordings and notes will appear here.</p>
+    <a href="{% url 'dashboard:products:products' %}" class="mc-btn mc-btn-primary">Browse courses</a>
+</div>
 
-    {% block script %}
-    <script src="{% static 'home/js/script.js' %}"></script>
-    <script>
-        // Course Switcher Function
-        function switchCourse(productId) {
-            const url = new URL(window.location.href);
-            url.searchParams.set('course', productId);
-            window.location.href = url.toString();
-        }
+{% elif is_empty %}
+<div class="app-card app-empty">
+    <i class="fas fa-calendar-check" aria-hidden="true"></i>
+    <h2>You are enrolled</h2>
+    <p>Your teacher has not added classes or materials yet. They will appear here as soon as they are ready.</p>
+    <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-ghost">Ask a question</a>
+</div>
 
-        // Banner Slider Functionality
-        let currentSlide = 0;
-        const slides = document.querySelectorAll('.banner-slide');
-        const dots = document.querySelectorAll('.banner-dot');
-        const totalSlides = slides.length;
+{% else %}
+{% for session in live_sessions %}
+<section class="app-card is-live">
+    <div class="app-row">
+        <div class="app-row-text">
+            <span class="app-badge is-red">Live now</span>
+            <h2 class="app-section-title" style="margin:.5rem 0 .25rem;">{{ session.title }}</h2>
+            <span class="app-muted">Until {{ session.end_time|date:"g:i A" }} on {{ session.get_meeting_platform_display }}{% if session.meeting_password %} &middot; Password: {{ session.meeting_password }}{% endif %}</span>
+        </div>
+        <a href="{{ session.meeting_link }}" target="_blank" rel="noopener" class="mc-btn mc-btn-primary"><i class="fas fa-video" aria-hidden="true"></i> Join class</a>
+    </div>
+</section>
+{% endfor %}
 
-        function showSlide(n) {
-            slides[currentSlide].classList.remove('active');
-            dots[currentSlide].classList.remove('active');
-            
-            currentSlide = (n + totalSlides) % totalSlides;
-            
-            slides[currentSlide].classList.add('active');
-            dots[currentSlide].classList.add('active');
-        }
+{% if upcoming_sessions %}
+<section class="app-card">
+    <h2 class="app-section-title">Upcoming classes</h2>
+    {% for session in upcoming_sessions %}
+    <div class="app-row">
+        <span class="app-row-icon"><i class="fas fa-calendar" aria-hidden="true"></i></span>
+        <div class="app-row-text">
+            <strong>{{ session.title }}</strong>
+            <span class="app-muted">{{ session.start_time|date:"D, j M" }} at {{ session.start_time|date:"g:i A" }}</span>
+        </div>
+        <a href="{% url 'dashboard:course_delivery:session_detail' session.id %}" class="app-link">Details</a>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
 
-        function nextSlide() {
-            showSlide(currentSlide + 1);
-        }
+{% if resources %}
+<section class="app-card">
+    <h2 class="app-section-title">Course materials</h2>
+    {% for resource in resources %}
+    <div class="app-row">
+        <span class="app-row-icon"><i class="fas {% if resource.resource_type == 'video' %}fa-play{% elif resource.resource_type == 'document' %}fa-file-lines{% else %}fa-note-sticky{% endif %}" aria-hidden="true"></i></span>
+        <div class="app-row-text">
+            <strong>{{ resource.title }}</strong>
+            <span class="app-muted">{% if resource.resource_type == 'video' %}Video{% elif resource.resource_type == 'document' %}File{% else %}Notes{% endif %}</span>
+        </div>
+        <a href="{% url 'dashboard:course_delivery:resource_detail' resource.id %}" class="app-link">Open</a>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
 
-        // Auto-advance slides every 5 seconds
-        setInterval(nextSlide, 5000);
+{% if recordings %}
+<section class="app-card">
+    <h2 class="app-section-title">Class recordings</h2>
+    {% for session in recordings %}
+    <div class="app-row">
+        <span class="app-row-icon"><i class="fas fa-circle-play" aria-hidden="true"></i></span>
+        <div class="app-row-text">
+            <strong>{{ session.title }}</strong>
+            <span class="app-muted">{{ session.start_time|date:"j M Y" }}</span>
+        </div>
+        <a href="{{ session.recording_url }}" target="_blank" rel="noopener" class="app-link">Watch</a>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
 
-        // Dot click handlers
-        dots.forEach((dot, index) => {
-            dot.addEventListener('click', () => showSlide(index));
-        });
-
-        // CSS for banner slides
-        const style = document.createElement('style');
-        style.textContent = `
-            .banner-slide {
-                display: none;
-                width: 100%;
-            }
-            .banner-slide.active {
-                display: block;
-            }
-            .banner-dot.active {
-                opacity: 1 !important;
-            }
-        `;
-        document.head.appendChild(style);
-    </script>
-    {% endblock script %}
-
+{% if documents %}
+<section class="app-card">
+    <h2 class="app-section-title">Files for you</h2>
+    {% for document in documents %}
+    <div class="app-row">
+        <span class="app-row-icon"><i class="fas fa-file-arrow-down" aria-hidden="true"></i></span>
+        <div class="app-row-text">
+            <strong>{{ document.title }}</strong>
+            <span class="app-muted">{{ document.created_at|date:"j M Y" }}{% if document.remarks %} &middot; {{ document.remarks }}{% endif %}</span>
+        </div>
+        <a href="{{ document.file_upload.url }}" download class="app-link">Download</a>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+{% endif %}
+{% endblock content %}

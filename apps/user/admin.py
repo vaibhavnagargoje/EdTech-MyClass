@@ -80,9 +80,10 @@ class ProfileAdmin(admin.ModelAdmin):
 
 @admin.register(OTPVerification)
 class OTPVerificationAdmin(admin.ModelAdmin):
-    list_display = ('email', 'username', 'otp', 'created_at', 'expires_at', 'is_expired')
+    list_display = ('email', 'attempts', 'created_at', 'expires_at', 'is_expired')
     list_filter = ('created_at',)
     search_fields = ('email', 'username')
+    exclude = ('password', 'otp')
     readonly_fields = ('created_at', 'expires_at')
 
 @admin.register(PasswordResetToken)

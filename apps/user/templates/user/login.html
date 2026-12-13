@@ -1,137 +1,29 @@
-{% extends "base.html" %}
-{% load static %}
+{% extends "user/auth_base.html" %}
 
-{% block title %}Login - E-Counselling{% endblock %}
-
-{% block head %}
-<link href="{% static 'landing_page/css/style.css' %}" rel="stylesheet">
-<style>
-    html,
-    body {
-        overflow: hidden;
-        height: 100vh;
-    }
-
-    .auth-page {
-        min-height: 100vh;
-        height: 100vh;
-        overflow: hidden;
-    }
-</style>
-{% endblock head %}
+{% block title %}Sign in{% endblock %}
 
 {% block content %}
-<div
-    class="auth-page flex items-center justify-center px-4 py-6 bg-gradient-to-br from-indigo-50 via-white to-purple-50 relative">
-    <!-- Decorative Blobs -->
-    <div class="absolute top-10 right-10 w-32 h-32 bg-indigo-200 rounded-full opacity-30 blur-2xl"></div>
-    <div class="absolute bottom-10 left-10 w-40 h-40 bg-purple-200 rounded-full opacity-20 blur-3xl"></div>
-    <div class="absolute top-1/3 left-1/4 w-24 h-24 bg-cyan-200 rounded-full opacity-20 blur-2xl hidden md:block"></div>
-
-    <div class="w-full max-w-md relative z-10">
-        <!-- Header -->
-        <div class="text-center mb-6">
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2">Welcome Back!</h2>
-            <p class="text-gray-500 text-sm">Sign in to continue your counselling journey</p>
+<div class="app-card">
+    <div class="app-header"><h1 class="app-title">Sign in</h1></div>
+    <form method="post" class="app-form" data-once>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div>
+            <label class="app-label" for="email">Email</label>
+            <input type="email" id="email" name="email" value="{{ email }}" class="app-input" autocomplete="email" required {% if not email %}autofocus{% endif %}>
         </div>
-
-        <!-- Alert Messages -->
-        {% if messages %}
-        <div class="mb-4 space-y-2">
-            {% for message in messages %}
-            <div
-                class="{% if message.tags == 'error' %}bg-red-50 border-l-4 border-red-400{% elif message.tags == 'success' %}bg-emerald-50 border-l-4 border-emerald-400{% else %}bg-indigo-50 border-l-4 border-indigo-400{% endif %} p-3 rounded-lg">
-                <div class="flex items-center">
-                    <i
-                        class="{% if message.tags == 'error' %}fas fa-exclamation-circle text-red-400{% elif message.tags == 'success' %}fas fa-check-circle text-emerald-400{% else %}fas fa-info-circle text-indigo-400{% endif %} mr-2"></i>
-                    <p class="text-sm font-medium">{{ message }}</p>
-                </div>
+        <div>
+            <div style="display:flex;justify-content:space-between;">
+                <label class="app-label" for="password">Password</label>
+                <a href="{% url 'user:forgot_password' %}" class="app-link" style="font-size:.875rem;">Forgot password?</a>
             </div>
-            {% endfor %}
-        </div>
-        {% endif %}
-
-        <!-- Login Form -->
-        <div class="card-elevated bg-white/90 backdrop-blur rounded-2xl p-6 sm:p-8 shadow-xl border border-white/50">
-            <form id="loginForm" method="post" class="space-y-5">
-                {% csrf_token %}
-
-                <div>
-                    <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">
-                        <i class="fas fa-envelope text-indigo-500 mr-2"></i>Email Address
-                    </label>
-                    <input type="email" id="email" name="email" required
-                        class="w-full px-4 py-3 border-2 border-gray-100 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all bg-gray-50/50"
-                        placeholder="Enter your email">
-                </div>
-
-                <div>
-                    <label for="password" class="block text-sm font-semibold text-gray-700 mb-2">
-                        <i class="fas fa-lock text-indigo-500 mr-2"></i>Password
-                    </label>
-                    <div class="relative">
-                        <input type="password" id="password" name="password" required
-                            class="w-full px-4 py-3 pr-12 border-2 border-gray-100 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all bg-gray-50/50"
-                            placeholder="Enter your password">
-                        <button type="button" onclick="togglePassword()"
-                            class="absolute right-4 top-1/2 -translate-y-1/2">
-                            <i id="toggle-icon"
-                                class="fas fa-eye text-gray-400 hover:text-indigo-500 transition-colors"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-end">
-                    <a href="{% url 'user:forgot_password' %}"
-                        class="text-sm font-medium text-indigo-600 hover:text-purple-600 transition-colors">
-                        Forgot password?
-                    </a>
-                </div>
-
-                <button type="submit" id="submitBtn"
-                    class="w-full btn-primary-glow text-white py-3.5 rounded-xl font-semibold transition-all flex items-center justify-center">
-                    <span id="buttonText"><i class="fas fa-sign-in-alt mr-2"></i>Sign In</span>
-                </button>
-            </form>
-
-            <div class="mt-6 pt-4 border-t border-gray-100 text-center">
-                <p class="text-sm text-gray-500">
-                    Don't have an account?
-                    <a href="{% url 'user:register' %}"
-                        class="font-semibold text-indigo-600 hover:text-purple-600 transition-colors ml-1">
-                        Create one now <i class="fas fa-arrow-right ml-1"></i>
-                    </a>
-                </p>
+            <div class="app-password">
+                <input type="password" id="password" name="password" class="app-input" autocomplete="current-password" required {% if email %}autofocus{% endif %}>
+                <button type="button" data-show-password aria-label="Show password"><i class="fas fa-eye" aria-hidden="true"></i></button>
             </div>
         </div>
-
-        <!-- Trust Indicators -->
-        <div class="flex items-center justify-center gap-4 mt-4 text-xs text-gray-500">
-            <span class="flex items-center"><i class="fas fa-shield-alt text-emerald-500 mr-1"></i>Secure</span>
-            <span class="flex items-center"><i class="fas fa-users text-indigo-500 mr-1"></i>50K+ Users</span>
-            <span class="flex items-center"><i class="fas fa-star text-amber-500 mr-1"></i>4.9/5</span>
-        </div>
-    </div>
+        <button type="submit" class="mc-btn mc-btn-primary app-btn-block">Sign in</button>
+    </form>
 </div>
-
-<script>
-    function togglePassword() {
-        const input = document.getElementById('password');
-        const icon = document.getElementById('toggle-icon');
-        if (input.type === 'password') {
-            input.type = 'text';
-            icon.classList.replace('fa-eye', 'fa-eye-slash');
-        } else {
-            input.type = 'password';
-            icon.classList.replace('fa-eye-slash', 'fa-eye');
-        }
-    }
-
-    document.getElementById('loginForm').addEventListener('submit', function (e) {
-        const btn = document.getElementById('submitBtn');
-        const text = document.getElementById('buttonText');
-        btn.disabled = true;
-        text.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Signing In...';
-    });
-</script>
+<p class="auth-foot">New here? <a href="{% url 'user:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="app-link">Create an account</a></p>
 {% endblock %}

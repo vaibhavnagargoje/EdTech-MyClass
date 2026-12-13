@@ -1,11 +1,9 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}About Us - MyClass{% endblock title %}
+{% block title %}About us{% endblock title %}
 
-{% block meta_description %}Learn more about MyClass, our mission to make programming education accessible and practical, and how our mentor-guided live classes help builders succeed.{% endblock %}
-
-{% block canonical_url %}https://myclass.live/about-us/{% endblock %}
+{% block meta_description %}Learn more about our mission to make programming education accessible and practical, and how our mentor-guided live classes help builders succeed.{% endblock %}
 
 {% block content %}
 <main class="code-page">
@@ -13,7 +11,7 @@
     <section class="code-hero" style="padding-bottom:4.5rem; background-color: var(--code-canvas); border-bottom: 1px solid var(--code-line);">
         <div class="mc-container" style="text-align:center;">
             <span class="code-eyebrow" style="border: 1px solid var(--mc-blue-100); background-color: #fff;"><span class="code-eyebrow-dot" style="background-color: var(--mc-blue);"></span> Who we are</span>
-            <h1 class="code-title" style="max-width:850px; margin-left:auto; margin-right:auto; color: var(--mc-dark);">About MyClass</h1>
+            <h1 class="code-title" style="max-width:850px; margin-left:auto; margin-right:auto; color: var(--mc-dark);">About us</h1>
             <p class="code-lead" style="margin-left:auto; margin-right:auto; color: var(--code-muted);">We help aspiring developers and curious builders go from their first lines of code to fully functioning portfolio projects through structured, mentor-led cohorts.</p>
         </div>
     </section>
@@ -21,7 +19,7 @@
     <!-- Mission & Story -->
     <section class="code-section" style="padding: 5rem 0; border-bottom: 1px solid var(--code-line);">
         <div class="mc-container">
-            <div class="code-section-heading" style="margin-bottom: 3.5rem; text-align: center;">
+            <div class="code-section-heading is-centered" style="margin-bottom: 3.5rem;">
                 <span class="code-kicker" style="color: var(--mc-blue); font-weight: 700; text-transform: uppercase; font-size: 0.875rem;">Our Mission</span>
                 <h2 class="code-section-title" style="color: var(--mc-dark); margin-top: 0.5rem; font-size: 2.25rem;">Building paths to real software engineering.</h2>
                 <p class="code-section-copy" style="max-width: 700px; margin: 1rem auto 0; color: var(--code-muted);">We believe programming shouldn't feel like navigating an endless wall of pre-recorded videos. Learning requires momentum, direct support, and practical execution.</p>
@@ -87,8 +85,8 @@
                 <h2 style="color: #fff; font-size: 1.75rem; font-weight: 800; margin: 0;">Ready to start learning with us?</h2>
                 <p style="color: var(--mc-slate-400); max-width: 600px; margin: 0; font-size: 1rem; line-height: 1.6;">Explore our cohorts, live learning schedules, and find a path that fits your current goals.</p>
                 <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-                    <a href="{% url 'landing_page:batches_and_explore' %}" class="mc-btn mc-btn-primary mc-btn-lg" style="background-color: var(--mc-blue); color: #fff; border: none; font-weight: 700; transition: background-color 0.2s;"><i class="fas fa-book-open" style="margin-right: 0.5rem;"></i> Browse Batches</a>
-                    <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-secondary mc-btn-lg" style="background-color: transparent; border: 1px solid var(--mc-slate-400); color: #fff; font-weight: 700; transition: border-color 0.2s;"><i class="fas fa-message" style="margin-right: 0.5rem;"></i> Contact Advisor</a>
+                    <a href="{% url 'landing_page:batches_and_explore' %}" class="mc-btn mc-btn-primary mc-btn-lg" style="background-color: var(--mc-blue); color: #fff; border: none; font-weight: 700; transition: background-color 0.2s;"><i class="fas fa-book-open" style="margin-right: 0.5rem;"></i> Browse courses</a>
+                    <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-secondary mc-btn-lg" style="background-color: transparent; border: 1px solid var(--mc-slate-400); color: #fff; font-weight: 700; transition: border-color 0.2s;"><i class="fas fa-message" style="margin-right: 0.5rem;"></i> Contact us</a>
                 </div>
             </div>
         </div>

@@ -23,7 +23,7 @@ class StudentReviewForm(forms.ModelForm):
             'content': forms.Textarea(attrs={
                 'class': 'w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-sm resize-none',
                 'rows': 4,
-                'placeholder': 'Share your experience learning with MyClass...'
+                'placeholder': 'Share your experience learning with us...'
             }),
             'student_image': forms.ClearableFileInput(attrs={
                 'class': 'w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition cursor-pointer',

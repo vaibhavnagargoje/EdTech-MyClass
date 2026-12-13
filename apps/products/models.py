@@ -1,8 +1,9 @@
-from django.db import models
+from django.db import models, transaction
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils import timezone
-from decimal import Decimal
+from datetime import timedelta
+from decimal import ROUND_HALF_UP, Decimal
 import uuid
 
 
@@ -103,6 +104,13 @@ class MyProducts(models.Model):
     def __str__(self):
         return self.name
 
+    # Same names as on BundledPlan, so views and templates can treat both alike.
+    kind = 'product'
+
+    @property
+    def price(self):
+        return self.base_price
+
 
 class BundledPlan(models.Model):
     """
@@ -172,6 +180,12 @@ class BundledPlan(models.Model):
     
     def __str__(self):
         return self.name
+
+    kind = 'bundle'
+
+    @property
+    def price(self):
+        return self.selling_price
     
     def calculate_discount(self):
         """Calculate discount percentage"""
@@ -222,7 +236,6 @@ class PlanProduct(models.Model):
     def get_validity_days(self):
         """Get validity days, using custom if available, otherwise product default"""
         return self.custom_validity_days if self.custom_validity_days else self.product.validity_days
-        return self.custom_validity_days if self.custom_validity_days else self.service.validity_days
 
 
 class Order(models.Model):
@@ -303,40 +316,86 @@ class Order(models.Model):
         """Returns final price in paise for Razorpay integration"""
         return int(self.final_price * 100)
 
-    def mark_completed(self):
-        """Mark order as completed"""
-        self.status = 'completed'
-        self.payment_completed_at = timezone.now()
-        self.save()
-        
-        # Create user subscription
-        self.create_user_subscription()
-    
+    @property
+    def item(self):
+        """The bundle or the single course this order is for."""
+        return self.bundled_plan or self.product
+
+    def mark_completed(self, payment_id='', signature=''):
+        """
+        Record a successful payment and give the buyer access.
+
+        Safe to call more than once: a page refresh or a repeated callback from
+        the payment gateway must not create extra access or coupon usage.
+        Returns True only the first time.
+        """
+        with transaction.atomic():
+            # Lock the row so two callbacks arriving together run one by one.
+            current = Order.objects.select_for_update().get(pk=self.pk)
+            first_time = current.status not in ('completed', 'refunded')
+            if first_time:
+                current.status = 'completed'
+                current.payment_completed_at = timezone.now()
+                current.razorpay_payment_id = payment_id or current.razorpay_payment_id
+                current.razorpay_signature = signature or current.razorpay_signature
+                current.save()
+            # Both steps skip what already exists.
+            current.create_user_subscription()
+            current.record_coupon_usage()
+        self.refresh_from_db()
+        return first_time
+
+    def mark_failed(self):
+        """Mark an unpaid order as failed. A paid order is never changed."""
+        updated = Order.objects.filter(
+            pk=self.pk, status__in=('pending', 'processing')
+        ).update(status='failed', updated_at=timezone.now())
+        self.refresh_from_db()
+        return bool(updated)
+
     def create_user_subscription(self):
-        """Create user subscription after successful payment"""
-        if self.status == 'completed':
-            if self.bundled_plan:
-                # Create subscriptions for all products in the bundled plan
-                for plan_product in self.bundled_plan.planproduct_set.all():
-                    UserSubscription.objects.create(
-                        user=self.user,
-                        order=self,
-                        bundled_plan=self.bundled_plan,
-                        product=plan_product.product,
-                        validity_days=plan_product.get_validity_days(),
-                        start_date=timezone.now(),
-                        expiry_date=timezone.now() + timezone.timedelta(days=plan_product.get_validity_days())
-                    )
-            elif self.product:
-                # Create subscription for individual product
-                UserSubscription.objects.create(
-                    user=self.user,
-                    order=self,
-                    product=self.product,
-                    validity_days=self.product.validity_days,
-                    start_date=timezone.now(),
-                    expiry_date=timezone.now() + timezone.timedelta(days=self.product.validity_days)
-                )
+        """Give the buyer access to everything in this order."""
+        if self.status != 'completed':
+            return
+
+        if self.bundled_plan:
+            grants = [
+                (plan_product.product, plan_product.get_validity_days())
+                for plan_product in self.bundled_plan.planproduct_set.select_related('product')
+            ]
+        elif self.product:
+            grants = [(self.product, self.product.validity_days)]
+        else:
+            grants = []
+
+        now = timezone.now()
+        for product, days in grants:
+            if self.subscriptions.filter(product=product).exists():
+                continue
+            UserSubscription.objects.create(
+                user=self.user,
+                order=self,
+                bundled_plan=self.bundled_plan,
+                product=product,
+                validity_days=days,
+                start_date=now,
+                expiry_date=now + timedelta(days=days),
+            )
+
+    def record_coupon_usage(self):
+        """Count the coupon used on this order once."""
+        if not self.coupon_code or self.status != 'completed' or self.coupon_usage.exists():
+            return
+        coupon = Coupon.objects.filter(code=self.coupon_code).first()
+        if coupon is None:
+            return
+        CouponUsage.objects.create(
+            order=self,
+            coupon=coupon,
+            user=self.user,
+            discount_amount=self.coupon_discount,
+        )
+        Coupon.objects.filter(pk=coupon.pk).update(current_uses=models.F('current_uses') + 1)
 
 
 class UserSubscription(models.Model):
@@ -387,7 +446,7 @@ class UserSubscription(models.Model):
         ]
     
     def __str__(self):
-        return f"{self.user.username} - {self.product.name}"
+        return f"{self.user.username} - {self.product.name if self.product else 'No product'}"
     
     def is_valid(self):
         """Check if subscription is still valid"""
@@ -411,11 +470,10 @@ class UserSubscription(models.Model):
         self.access_count += 1
         self.save()
     
-    # def days_remaining(self):
-    #     """Get days remaining in subscription"""
-    #     if self.expiry_date >= timezone.now():
-    #         return (self.expiry_date - timezone.now()).days
-    #     return 0
+    @property
+    def days_remaining(self):
+        """Whole days of access left, never below zero."""
+        return max((self.expiry_date - timezone.now()).days, 0)
 
 
 class Coupon(models.Model):
@@ -527,7 +585,28 @@ class Coupon(models.Model):
         else:
             discount = self.discount_value
         
+        discount = discount.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
         return min(discount, order_amount)
+
+    def applies_to(self, item):
+        """Check if this coupon can be used on a course or a bundle."""
+        if self.apply_to_all:
+            return True
+        if isinstance(item, BundledPlan):
+            return self.applicable_plans.filter(pk=item.pk).exists()
+        return self.applicable_products.filter(pk=item.pk).exists()
+
+    def get_problem(self, user, item, price):
+        """Explain why this user cannot use the coupon. Empty string means it is fine."""
+        if not self.is_valid():
+            return "This coupon is invalid or has expired."
+        if self.max_uses_per_user > 0 and self.usages.filter(user=user).count() >= self.max_uses_per_user:
+            return "You have already used this coupon."
+        if not self.applies_to(item):
+            return "This coupon does not apply to this course."
+        if price < self.min_order_value:
+            return f"This coupon needs a minimum order of ₹{self.min_order_value}."
+        return ''
 
 
 class CouponUsage(models.Model):

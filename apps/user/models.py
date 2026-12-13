@@ -3,26 +3,47 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from datetime import timedelta
+import secrets
 import uuid
 
 class OTPVerification(models.Model):
+    """A registration waiting for the code we sent by email."""
+    MAX_ATTEMPTS = 5
+    LIFETIME = timedelta(minutes=5)
+    RESEND_AFTER = timedelta(seconds=60)
+
     email= models.EmailField()
     username= models.CharField(max_length=150, unique=True)
-    password = models.CharField(max_length=128)
+    password = models.CharField(max_length=128, help_text="Hashed, never the real password")
     first_name = models.CharField(max_length=50, blank=True)
     last_name = models.CharField(max_length=50, blank=True)
     otp = models.CharField(max_length=6)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField(null=True, blank=True)
+    attempts = models.PositiveSmallIntegerField(default=0, help_text="Wrong codes entered so far")
 
     def save(self, *args, **kwargs):
         if not self.expires_at:
-            self.expires_at = timezone.now() + timezone.timedelta(minutes=5)
+            self.expires_at = timezone.now() + self.LIFETIME
         super().save(*args, **kwargs)
 
     def is_expired(self):
         return timezone.now() > self.expires_at
-    
+
+    def is_locked(self):
+        return self.attempts >= self.MAX_ATTEMPTS
+
+    def can_resend(self):
+        sent_at = self.expires_at - self.LIFETIME
+        return timezone.now() >= sent_at + self.RESEND_AFTER
+
+    def renew_code(self):
+        """Set a fresh code that replaces the previous one."""
+        self.otp = f'{secrets.randbelow(1_000_000):06d}'
+        self.expires_at = timezone.now() + self.LIFETIME
+        self.attempts = 0
+
     class Meta:
         db_table = 'otp_verification'
         verbose_name = 'OTP Verification'
@@ -38,7 +59,7 @@ class PasswordResetToken(models.Model):
         if not self.token:
             self.token = str(uuid.uuid4())
         if not self.expires_at:
-            self.expires_at = timezone.now() + timezone.timedelta(hours=1)
+            self.expires_at = timezone.now() + timedelta(hours=1)
         super().save(*args, **kwargs)
 
     def is_expired(self):
@@ -131,8 +152,7 @@ class Profile(models.Model):
     
     def get_full_address(self):
         address_parts = [
-            self.address_line_1,
-            self.address_line_2,
+            self.address,
             self.city,
             self.state,
             self.country,

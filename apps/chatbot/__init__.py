@@ -1,1 +1,1 @@
-"""MyClass chatbot application."""
+"""Chatbot application."""

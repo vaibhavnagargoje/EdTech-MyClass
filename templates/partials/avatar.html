@@ -1,0 +1,1 @@
+{% if profile.profile_picture %}<img src="{{ profile.profile_picture.url }}" alt="" class="app-avatar {{ size }}">{% else %}<span class="app-avatar {{ size }}" aria-hidden="true">{% firstof user.first_name|first|upper user.username|first|upper %}</span>{% endif %}

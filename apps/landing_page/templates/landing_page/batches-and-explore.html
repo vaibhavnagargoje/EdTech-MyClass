@@ -1,11 +1,9 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Batches &amp; Explore - MyClass{% endblock %}
-{% block meta_description %}Explore MyClass live online batches, cohort schedules, individual courses, and specialized coding tools.{% endblock %}
-{% block canonical_url %}https://myclass.live/batches-and-explore/{% endblock %}
-{% block og_url %}https://myclass.live/batches-and-explore/{% endblock %}
-{% block og_title %}Batches &amp; Explore - MyClass{% endblock %}
+{% block title %}Courses{% endblock %}
+{% block meta_description %}Explore live online batches, cohort schedules, individual courses, and specialized coding tools.{% endblock %}
+{% block og_title %}Courses{% endblock %}
 
 {% block head %}
 <style>
@@ -49,8 +47,8 @@
 <main class="code-page">
     <section class="code-hero" style="padding-bottom:4.5rem; background-color: var(--code-canvas); border-bottom: 1px solid var(--code-line);">
         <div class="mc-container" style="text-align:center;">
-            <span class="code-eyebrow" style="border: 1px solid var(--mc-blue-100); background-color: #fff;"><span class="code-eyebrow-dot" style="background-color: var(--mc-blue);"></span> Program Catalog</span>
-            <h1 class="code-title" style="max-width:850px;margin-left:auto;margin-right:auto;">Batches &amp; Explore</h1>
+            <span class="code-eyebrow" style="border: 1px solid var(--mc-blue-100); background-color: #fff;"><span class="code-eyebrow-dot" style="background-color: var(--mc-blue);"></span> Course catalog</span>
+            <h1 class="code-title" style="max-width:850px;margin-left:auto;margin-right:auto;">Courses</h1>
             <p class="code-lead" style="margin-left:auto;margin-right:auto;color:var(--code-muted);">Find a structured live cohort batch or explore individual specialized courses and tools to build your next coding project.</p>
         </div>
     </section>
@@ -67,7 +65,7 @@
         <!-- ── Batches Section (bundled_plans) ── -->
         <section class="code-section" data-tab-content="batches" style="padding: 3rem 0 5rem;">
             <div class="mc-container">
-                <div class="code-section-heading" style="text-align: center; margin-bottom: 3.5rem;">
+                <div class="code-section-heading is-centered" style="margin-bottom: 3.5rem;">
                     <span class="code-kicker" style="color: var(--mc-blue); font-weight: 700; text-transform: uppercase;">Bundled Plans</span>
                     <h2 class="code-section-title" style="font-size: 2rem; margin-top: 0.5rem;">Bundle the skills that belong together.</h2>
                     <p class="code-section-copy" style="max-width: 650px; margin: 0.75rem auto 0; color: var(--code-muted);">Structured group learning paths led by experienced mentors. Each batch includes scheduled classes, assignments, and cohort projects.</p>
@@ -86,7 +84,7 @@
                         </div>
                         <div class="code-course-body" style="padding: 2rem 1.75rem;">
                             <span class="code-course-label" style="font-size: 0.75rem; font-weight: 700; color: var(--mc-blue); text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: 0.75rem;">{{ plan.get_plan_type_display }} learning plan{% if plan.is_popular %} - popular{% endif %}</span>
-                            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark); margin: 0 0 0.75rem;">{{ plan.name }}</h3>
+                            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark); margin: 0 0 0.75rem;"><a href="{% url 'course_detail' type='bundle' slug=plan.slug %}" class="code-course-link">{{ plan.name }}</a></h3>
                             <p style="color: var(--code-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem;">{{ plan.short_description|default:plan.description|truncatechars:140 }}</p>
                             <div class="code-course-meta" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; border-top: 1px solid var(--code-line); padding-top: 1.25rem;">
                                 <span style="font-size: 0.85rem; color: var(--mc-slate-700); display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-layer-group" style="color: var(--mc-blue); width: 1.25rem;"></i> Curated course bundle</span>
@@ -94,9 +92,9 @@
                             </div>
                             <div class="code-course-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--code-line); padding-top: 1.25rem;">
                                 <div>
-                                    <span class="code-course-price" style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark);">INR {{ plan.selling_price }}</span>
+                                    <span class="code-course-price" style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark);">₹{{ plan.selling_price|floatformat:"-2" }}</span>
                                     {% if plan.original_price %}
-                                    <br><span class="code-price-note" style="font-size: 0.75rem; color: var(--code-muted);">Regular price INR {{ plan.original_price }}</span>
+                                    <br><span class="code-price-note" style="font-size: 0.75rem; color: var(--code-muted);">Regular price ₹{{ plan.original_price|floatformat:"-2" }}</span>
                                     {% endif %}
                                 </div>
                                 <a href="{% url 'checkout:checkout_view' type='bundle' slug=plan.slug %}" class="mc-btn mc-btn-primary mc-btn-sm" style="background-color: var(--mc-blue); color: #fff; border: none; font-weight: 700; transition: background-color 0.2s;">Choose plan</a>
@@ -117,7 +115,7 @@
         <!-- ── Explore Section (products) ── -->
         <section class="code-section" data-tab-content="explore" style="padding: 3rem 0 5rem; display:none;">
             <div class="mc-container">
-                <div class="code-section-heading" style="text-align: center; margin-bottom: 3.5rem;">
+                <div class="code-section-heading is-centered" style="margin-bottom: 3.5rem;">
                     <span class="code-kicker" style="color: var(--mc-orange); font-weight: 700; text-transform: uppercase;">Explore Courses</span>
                     <h2 class="code-section-title" style="font-size: 2rem; margin-top: 0.5rem;">Target the skills you want to use.</h2>
                     <p class="code-section-copy" style="max-width: 650px; margin: 0.75rem auto 0; color: var(--code-muted);">Practical courses focusing on key languages and frameworks. Learn with live cohorts, practical exercises, and targeted tools.</p>
@@ -136,7 +134,7 @@
                         </div>
                         <div class="code-course-body" style="padding: 2rem 1.75rem;">
                             <span class="code-course-label" style="font-size: 0.75rem; font-weight: 700; color: var(--mc-orange); text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: 0.75rem;">{{ product.category.name|default:"Coding course" }}</span>
-                            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark); margin: 0 0 0.75rem;">{{ product.name }}</h3>
+                            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark); margin: 0 0 0.75rem;"><a href="{% url 'course_detail' type='product' slug=product.slug %}" class="code-course-link">{{ product.name }}</a></h3>
                             <p style="color: var(--code-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem;">{{ product.short_description|default:product.description|truncatechars:140 }}</p>
                             <div class="code-course-meta" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; border-top: 1px solid var(--code-line); padding-top: 1.25rem;">
                                 <span style="font-size: 0.85rem; color: var(--mc-slate-700); display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-clock" style="color: var(--mc-orange); width: 1.25rem;"></i> {{ product.validity_days }} days access</span>
@@ -144,7 +142,7 @@
                             </div>
                             <div class="code-course-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--code-line); padding-top: 1.25rem;">
                                 <div>
-                                    <span class="code-course-price" style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark);">INR {{ product.base_price }}</span>
+                                    <span class="code-course-price" style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark);">₹{{ product.base_price|floatformat:"-2" }}</span>
                                     <br><span class="code-price-note" style="font-size: 0.75rem; color: var(--code-muted);">Course access included</span>
                                 </div>
                                 <a href="{% url 'checkout:checkout_view' type='product' slug=product.slug %}" class="mc-btn mc-btn-primary mc-btn-sm" style="background-color: var(--mc-orange); color: #fff; border: none; font-weight: 700; transition: background-color 0.2s;">Enroll</a>
@@ -155,7 +153,7 @@
                     <div class="code-empty" style="grid-column:1 / -1; text-align: center; padding: 4rem 2rem; border: 1px dashed var(--code-line); border-radius: var(--mc-radius);">
                         <h3 style="font-weight: 700; color: var(--mc-dark);">Our next coding classes are coming soon.</h3>
                         <p style="color: var(--code-muted); margin-bottom: 1.5rem;">Reach out with the skill you want to learn and we will help you plan your starting point.</p>
-                        <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-primary">Contact MyClass</a>
+                        <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-primary">Contact us</a>
                     </div>
                     {% endfor %}
                 </div>
@@ -165,8 +163,8 @@
 
     <section class="code-section" style="border-top: 1px solid var(--code-line); padding: 5rem 0;">
         <div class="mc-container">
-            <div class="code-section-heading" style="text-align: center; margin-bottom: 3.5rem;">
-                <span class="code-kicker" style="color: var(--mc-blue); font-weight: 700; text-transform: uppercase;">Inside a MyClass course</span>
+            <div class="code-section-heading is-centered" style="margin-bottom: 3.5rem;">
+                <span class="code-kicker" style="color: var(--mc-blue); font-weight: 700; text-transform: uppercase;">Inside every course</span>
                 <h2 class="code-section-title" style="font-size: 2rem; margin-top: 0.5rem;">Designed to help you keep moving.</h2>
                 <p class="code-section-copy" style="max-width: 650px; margin: 0.75rem auto 0; color: var(--code-muted);">Good learning has momentum. The experience is structured to keep concepts, code, and your own goals connected.</p>
             </div>

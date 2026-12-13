@@ -1,16 +1,14 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Careers at MyClass - Help People Learn to Code{% endblock %}
-{% block meta_description %}Explore ways to contribute to MyClass through coding instruction, curriculum design, community support, and product development.{% endblock %}
-{% block canonical_url %}https://myclass.live/careers/{% endblock %}
-
+{% block title %}Careers - help people learn to code{% endblock %}
+{% block meta_description %}Explore ways to contribute through coding instruction, curriculum design, community support, and product development.{% endblock %}
 {% block content %}
 
 <main class="code-page">
     <section class="code-hero" style="padding-bottom:4.5rem;">
         <div class="mc-container" style="text-align:center;">
-            <span class="code-eyebrow"><span class="code-eyebrow-dot"></span> Careers at MyClass</span>
+            <span class="code-eyebrow"><span class="code-eyebrow-dot"></span> Careers</span>
             <h1 class="code-title" style="max-width:860px;margin-left:auto;margin-right:auto;">Help more people <span class="code-title-accent">build with code.</span></h1>
             <p class="code-lead" style="margin-left:auto;margin-right:auto;">We care about teaching that is practical, generous, and clear. If that is how you approach your work, we would like to hear from you.</p>
         </div>
@@ -39,118 +37,6 @@
         </div>
     </section>
 
-    <section class="code-cta"><div class="mc-container"><div class="code-cta-inner"><div><h2>Think your work belongs here?</h2><p>Send us a short introduction, your area of expertise, and a link to work you are proud of.</p></div><a href="{% url 'landing_page:index' %}#contact" class="mc-btn mc-btn-white mc-btn-lg">Get in touch <i class="fas fa-arrow-right"></i></a></div></div></section>
+    <section class="code-cta"><div class="mc-container"><div class="code-cta-inner"><div><h2>Think your work belongs here?</h2><p>Send us a short introduction, your area of expertise, and a link to work you are proud of.</p></div><a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-white mc-btn-lg">Get in touch <i class="fas fa-arrow-right"></i></a></div></div></section>
 </main>
-
-{% comment %}
-
-<!-- Hero -->
-<section class="mc-bg-hero" style="padding-top:7rem;padding-bottom:4rem;position:relative;overflow:hidden;">
-    <div class="mc-hero-blob mc-hero-blob-1"></div>
-    <div class="mc-hero-blob mc-hero-blob-2" style="width:220px;height:220px;"></div>
-    <div class="mc-container" style="text-align:center;position:relative;z-index:1;max-width:720px;margin:0 auto;">
-        <span class="mc-label mc-label-org" style="margin-bottom:1rem;display:inline-flex;">We're Hiring!</span>
-        <h1 class="mc-heading-xl" style="margin-bottom:1rem;">Build the Future of <span class="mc-text-gradient">EdTech India</span></h1>
-        <p style="color:#475569;font-size:1.0625rem;line-height:1.75;margin-bottom:2rem;">
-            Join a team of passionate educators, engineers &amp; counsellors committed to helping every Indian student crack their dream exam. Fast-growing, mission-driven, remote-friendly.
-        </p>
-        <!-- Perks row -->
-        <div style="display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;">
-            {% for perk in "Remote-Friendly,Competitive Pay,Learning Budget,Health Benefits,Equity Options" %}
-            <span style="background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:.4rem 1rem;font-size:.8125rem;font-weight:600;color:#334155;">✓ {{ perk }}</span>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-<!-- Culture / Values -->
-<section class="mc-section" style="background:#fff;">
-    <div class="mc-container">
-        <div style="text-align:center;margin-bottom:2.5rem;" class="mc-reveal">
-            <h2 class="mc-heading-lg" style="margin-bottom:.875rem;">Why <span class="mc-text-gradient">MyClass</span>?</h2>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem;" class="lg-grid-3-col">
-            {% for v in "123456" %}
-            <div style="padding:1.5rem;background:#f8fafc;border-radius:1rem;border:1px solid #f1f5f9;" class="mc-reveal">
-                <div class="mc-icon-box {% if forloop.counter == 1 %}mc-icon-box-blue{% elif forloop.counter == 2 %}mc-icon-box-orange{% elif forloop.counter == 3 %}mc-icon-box-purple{% elif forloop.counter == 4 %}mc-icon-box-green{% elif forloop.counter == 5 %}mc-icon-box-blue{% else %}mc-icon-box-orange{% endif %}" style="margin-bottom:1rem;">
-                    <i class="fas fa-{% if forloop.counter == 1 %}heart{% elif forloop.counter == 2 %}bolt{% elif forloop.counter == 3 %}people-group{% elif forloop.counter == 4 %}chart-line{% elif forloop.counter == 5 %}laptop-code{% else %}hand-holding-heart{% endif %}"></i>
-                </div>
-                <h3 style="font-weight:700;font-size:1rem;color:#0f172a;margin-bottom:.35rem;">
-                    {% if forloop.counter == 1 %}Mission-Driven{% elif forloop.counter == 2 %}High Impact{% elif forloop.counter == 3 %}Great Team{% elif forloop.counter == 4 %}Fast Growth{% elif forloop.counter == 5 %}Remote-First{% else %}Work-Life Balance{% endif %}
-                </h3>
-                <p style="font-size:.875rem;color:#64748b;margin:0;line-height:1.65;">
-                    {% if forloop.counter == 1 %}Your work directly impacts students cracking NEET, JEE &amp; CET and getting into top colleges.
-                    {% elif forloop.counter == 2 %}Every feature you build, every class you teach — reaches 50,000+ students.
-                    {% elif forloop.counter == 3 %}Collaborate with IIT/AIIMS alumni, senior educators, and passionate engineers.
-                    {% elif forloop.counter == 4 %}We're India's fastest growing EdTech — grow your career here at 3x speed.
-                    {% elif forloop.counter == 5 %}Work from anywhere. We have a fully distributed team across India.
-                    {% else %}Flexible hours, mental health days, and a culture that values humans over hustle.
-                    {% endif %}
-                </p>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-<!-- Open Positions -->
-<section class="mc-section" style="background:#f8fafc;">
-    <div class="mc-container">
-        <div style="text-align:center;margin-bottom:3rem;" class="mc-reveal">
-            <span class="mc-label mc-label-blue" style="margin-bottom:1rem;display:inline-flex;">Open Roles</span>
-            <h2 class="mc-heading-lg" style="margin-bottom:.875rem;">Current <span class="mc-text-gradient">Openings</span></h2>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:1rem;">
-            {% for role in "1234567" %}
-            <div class="mc-card mc-reveal" style="padding:1.5rem 1.75rem;">
-                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
-                    <div style="flex:1;">
-                        <div style="display:flex;flex-wrap:wrap;gap:.625rem;align-items:center;margin-bottom:.625rem;">
-                            <span class="mc-label {% if forloop.counter <= 3 %}mc-label-blue{% elif forloop.counter <= 5 %}mc-label-org{% else %}mc-label-purple{% endif %}" style="font-size:.7rem;">
-                                {% if forloop.counter <= 3 %}Teaching{% elif forloop.counter <= 5 %}Counselling{% else %}Technology{% endif %}
-                            </span>
-                            <span style="background:#ecfdf5;color:#047857;font-size:.7rem;font-weight:700;padding:.2rem .7rem;border-radius:999px;">Full-Time</span>
-                            <span style="background:#f5f3ff;color:#6d28d9;font-size:.7rem;font-weight:700;padding:.2rem .7rem;border-radius:999px;">Remote</span>
-                        </div>
-                        <h3 style="font-weight:800;font-size:1.0625rem;color:#0f172a;margin-bottom:.35rem;">
-                            {% if forloop.counter == 1 %}NEET Biology Faculty
-                            {% elif forloop.counter == 2 %}JEE Physics Educator
-                            {% elif forloop.counter == 3 %}MHT-CET Maths Teacher
-                            {% elif forloop.counter == 4 %}Senior Academic Counsellor
-                            {% elif forloop.counter == 5 %}Admission Counsellor
-                            {% elif forloop.counter == 6 %}Full-Stack Developer (Django + React)
-                            {% else %}Content &amp; Curriculum Designer
-                            {% endif %}
-                        </h3>
-                        <p style="font-size:.875rem;color:#64748b;margin:0;line-height:1.6;">
-                            {% if forloop.counter == 1 %}MBBS/BSc Biology with 5+ years NEET teaching. Live class experience required.
-                            {% elif forloop.counter == 2 %}B.Tech/MSc Physics, IIT coaching background preferred. Min 3 years experience.
-                            {% elif forloop.counter == 3 %}BE/BSc Maths. Maharashtra curriculum expert. CET coaching experience mandatory.
-                            {% elif forloop.counter == 4 %}Guide students through NEET/JEE admissions. 3+ years in EdTech counselling.
-                            {% elif forloop.counter == 5 %}Help students with college selection &amp; CAP round strategy. Fresher welcome.
-                            {% elif forloop.counter == 6 %}Django backend, React/Next.js frontend. Build our live class platform and AI tools.
-                            {% else %}Design structured study material, video scripts &amp; test papers for NEET/JEE/CET.
-                            {% endif %}
-                        </p>
-                    </div>
-                    <a href="{% url 'landing_page:index' %}#contact" class="mc-btn mc-btn-primary mc-btn-sm" style="flex-shrink:0;">Apply Now <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-
-        <div style="text-align:center;margin-top:2.5rem;padding:2rem;background:#fff;border-radius:1.25rem;border:1.5px dashed #bfdbfe;" class="mc-reveal">
-            <i class="fas fa-envelope-open-text" style="font-size:2rem;color:#1e40af;margin-bottom:1rem;display:block;"></i>
-            <h3 style="font-weight:800;color:#0f172a;margin-bottom:.5rem;">Don't see your role?</h3>
-            <p style="color:#64748b;font-size:.9375rem;margin-bottom:1.25rem;">We're always looking for talented people. Send your resume and we'll keep you in mind.</p>
-            <a href="{% url 'landing_page:index' %}#contact" class="mc-btn mc-btn-secondary">Send Open Application</a>
-        </div>
-    </div>
-</section>
-
-<style>
-@media(min-width:1024px){.lg-grid-3-col{grid-template-columns:repeat(3,1fr) !important;}}
-</style>
-{% endcomment %}
 {% endblock content %}

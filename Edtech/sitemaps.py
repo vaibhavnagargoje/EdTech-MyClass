@@ -5,6 +5,8 @@ This replaces the static sitemap.xml for SEO.
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
+from apps.products.models import BundledPlan, MyProducts
+
 
 class StaticViewSitemap(Sitemap):
     """Sitemap for all static/landing pages"""
@@ -16,6 +18,9 @@ class StaticViewSitemap(Sitemap):
         return [
             'landing_page:index',
             'landing_page:batches_and_explore',
+            'landing_page:about_us',
+            'landing_page:contact',
+            'blog:blog_list',
             'landing_page:careers',
             'landing_page:privacy_policy',
             'landing_page:terms_of_service',
@@ -74,9 +79,26 @@ class UserPagesSitemap(Sitemap):
         return reverse(item)
 
 
+class CourseSitemap(Sitemap):
+    """Detail pages of all active courses and bundles"""
+    priority = 0.8
+    changefreq = 'weekly'
+    protocol = 'https'
+
+    def items(self):
+        return [*BundledPlan.objects.filter(is_active=True), *MyProducts.objects.filter(is_active=True)]
+
+    def location(self, item):
+        return reverse('course_detail', args=[item.kind, item.slug])
+
+    def lastmod(self, item):
+        return item.updated_at
+
+
 # Combined sitemaps dict for urls.py
 sitemaps = {
     'static': StaticViewSitemap,
+    'courses': CourseSitemap,
     'tools': ToolsSitemap,
     'user': UserPagesSitemap,
 }

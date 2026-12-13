@@ -1,0 +1,18 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{% block title %}Sign in{% endblock %} | {{ SITE_NAME }}</title>
+    {% include "partials/app_head.html" %}
+</head>
+<body class="app-body">
+<main class="auth-page">
+    <div class="auth-box">
+        {% include "partials/brand.html" %}
+        {% include "partials/messages.html" %}
+        {% block content %}{% endblock %}
+    </div>
+</main>
+<script src="{% static 'dashboard/js/script.js' %}"></script>
+{% block script %}{% endblock %}
+</body>
+</html>

@@ -5,22 +5,18 @@ from django.test import SimpleTestCase
 from django.test import RequestFactory
 from django.urls import reverse
 
-from apps.landing_page.forms import ContactForm
-
 
 class ChatbotReplyTests(SimpleTestCase):
-    def test_homepage_renders_the_contact_section_and_chat_widget(self):
+    def test_homepage_shows_the_chat_widget(self):
         request = RequestFactory().get('/')
         html = get_template('landing_page/index.html').render(
             {
                 'request': request,
                 'products': [],
                 'bundled_plans': [],
-                'form': ContactForm(),
             }
         )
 
-        self.assertIn('id="contact"', html)
         self.assertIn('mc-chat-panel', html)
         self.assertNotIn('Phone number', html)
 

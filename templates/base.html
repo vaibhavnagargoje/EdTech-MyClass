@@ -5,47 +5,46 @@
 <head>
     {% tailwind_css %}
     <meta charset="UTF-8" />
-    <title>{% block title %}MyClass - Live Coding Classes and Project-Based Learning{% endblock %}</title>
+    <title>{% block title %}Live coding classes and projects{% endblock %} | {{ SITE_NAME }} by {{ SITE_OWNER }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
 
     <!-- Primary SEO Meta Tags -->
     <meta name="description"
-        content="{% block meta_description %}MyClass offers live coding classes, structured learning paths, practical projects, and mentor support for aspiring developers.{% endblock %}">
+        content="{% block meta_description %}{{ SITE_NAME }} by {{ SITE_OWNER }} offers live coding classes, structured learning paths, practical projects, and mentor support for aspiring developers.{% endblock %}">
     <meta name="keywords"
-        content="{% block meta_keywords %}coding classes, programming courses, web development, Python, JavaScript, live coding classes, MyClass{% endblock %}">
-    <meta name="author" content="MyClass">
+        content="{% block meta_keywords %}coding classes, programming courses, web development, Python, JavaScript, live coding classes, {{ SITE_OWNER }}{% endblock %}">
+    <meta name="author" content="{{ SITE_OWNER }}">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="googlebot" content="index, follow">
     <meta name="revisit-after" content="3 days">
     <meta name="language" content="English">
     <meta name="geo.region" content="IN-MH">
     <meta name="geo.placename" content="Pune, Maharashtra, India">
-    <link rel="canonical" href="{% block canonical_url %}https://myclass.live{% endblock %}">
+    <link rel="canonical" href="{{ SITE_URL }}{{ request.path }}">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-    <meta property="og:url" content="{% block og_url %}https://myclass.live{% endblock %}">
-    <meta property="og:title" content="{% block og_title %}MyClass - Learn to Code Through Live Classes and Projects{% endblock %}">
+    <meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
+    <meta property="og:title" content="{% block og_title %}Learn to code through live classes and projects{% endblock %} | {{ SITE_NAME }} by {{ SITE_OWNER }}">
     <meta property="og:description" content="{% block og_description %}Live coding classes, practical projects, and mentor-led learning paths for aspiring developers.{% endblock %}">
     <meta property="og:locale" content="en_IN">
-    <meta property="og:site_name" content="MyClass">
+    <meta property="og:site_name" content="{{ SITE_NAME }} by {{ SITE_OWNER }}">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{% block twitter_title %}MyClass - Live Coding Classes{% endblock %}">
+    <meta name="twitter:title" content="{% block twitter_title %}Live coding classes{% endblock %} | {{ SITE_NAME }} by {{ SITE_OWNER }}">
     <meta name="twitter:description" content="{% block twitter_description %}Learn to code with live classes, projects, and clear learning paths.{% endblock %}">
-    <meta name="twitter:site" content="@myclasscoach">
 
     <!-- App meta -->
-    <meta name="application-name" content="MyClass">
-    <meta name="apple-mobile-web-app-title" content="MyClass">
+    <meta name="application-name" content="{{ SITE_NAME }}">
+    <meta name="apple-mobile-web-app-title" content="{{ SITE_NAME }}">
     <meta name="theme-color" content="#16358f">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
     <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}" sizes="32x32">
     <link rel="apple-touch-icon" sizes="180x180" href="{% static 'apple-touch-icon.png' %}">
-    <link rel="manifest" href="{% static 'site.webmanifest' %}">
+    <link rel="manifest" href="{% url 'webmanifest' %}">
 
     <!-- Preconnect -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,16 +60,14 @@
     <link href="{% static 'landing_page/css/edtech.css' %}" rel="stylesheet">
     <link href="{% static 'landing_page/css/coding-school.css' %}" rel="stylesheet">
     <link href="{% static 'chatbot/css/chatbot.css' %}" rel="stylesheet">
-    <!-- Global base -->
-    <link href="{% static 'css/core_base/style.css' %}" rel="stylesheet">
 
     <!-- Organization Schema -->
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "EducationalOrganization",
-        "name": "MyClass",
-        "url": "https://myclass.live",
+        "name": "{{ SITE_NAME }} by {{ SITE_OWNER }}",
+        "url": "{{ SITE_URL }}",
         "description": "Live coding classes and practical project-based learning for aspiring developers.",
         "foundingDate": "2024",
         "areaServed": { "@type": "Country", "name": "India" },
@@ -106,10 +103,10 @@
         <div class="mc-announce-track">
             <span style="padding:0 3rem;">Live coding classes. Practical projects. Clear learning paths.</span>
             <span style="padding:0 3rem;">Build your first portfolio project with mentor guidance.</span>
-            <span style="padding:0 3rem;">Explore beginner-friendly programming courses at MyClass.</span>
+            <span style="padding:0 3rem;">Explore beginner-friendly programming courses.</span>
             <span style="padding:0 3rem;">Live coding classes. Practical projects. Clear learning paths.</span>
             <span style="padding:0 3rem;">Build your first portfolio project with mentor guidance.</span>
-            <span style="padding:0 3rem;">Explore beginner-friendly programming courses at MyClass.</span>
+            <span style="padding:0 3rem;">Explore beginner-friendly programming courses.</span>
         </div>
     </div>
 
@@ -117,15 +114,12 @@
     <nav class="mc-nav" id="mainNav">
         <div class="mc-container mc-nav-inner">
             <!-- Logo -->
-            <a href="{% url 'landing_page:index' %}" class="mc-logo">
-               
-                <span class="mc-logo-text">My<span>Class</span></span>
-            </a>
+            {% include "partials/brand.html" %}
 
             <!-- Desktop Nav Links -->
             <div class="hidden md:flex items-center gap-1" style="flex:1;justify-content:center;">
                 <a href="{% url 'landing_page:about_us' %}" class="mc-nav-link">About Us</a>
-                <a href="{% url 'landing_page:batches_and_explore' %}" class="mc-nav-link">Batches &amp; Explore</a>
+                <a href="{% url 'landing_page:batches_and_explore' %}" class="mc-nav-link">Courses</a>
                 <a href="{% url 'blog:blog_list' %}" class="mc-nav-link">Blog</a>
                 <a href="{% url 'landing_page:contact' %}" class="mc-nav-link">Contact</a>
             </div>
@@ -160,12 +154,7 @@
         <div style="padding:1.25rem 1.5rem;">
             <!-- Header -->
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid #f1f5f9;">
-                <a href="{% url 'landing_page:index' %}" class="mc-logo">
-                    <div class="mc-logo-icon" style="width:1.875rem;height:1.875rem;font-size:.875rem;">
-                        <i class="fas fa-bolt"></i>
-                    </div>
-                    <span class="mc-logo-text" style="font-size:1.125rem;">My<span>Class</span></span>
-                </a>
+                {% include "partials/brand.html" %}
                 <button id="mobileMenuClose" style="width:2.25rem;height:2.25rem;border-radius:50%;background:#f1f5f9;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#64748b;">
                     <i class="fas fa-xmark"></i>
                 </button>
@@ -177,7 +166,7 @@
                     <i class="fas fa-circle-info" style="color:#1e40af;width:1.25rem;text-align:center;"></i> About Us
                 </a>
                 <a href="{% url 'landing_page:batches_and_explore' %}" style="display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;border-radius:.75rem;color:#334155;text-decoration:none;font-weight:600;font-size:.95rem;transition:background .2s;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='transparent'">
-                    <i class="fas fa-book-open" style="color:#1e40af;width:1.25rem;text-align:center;"></i> Batches &amp; Explore
+                    <i class="fas fa-book-open" style="color:#1e40af;width:1.25rem;text-align:center;"></i> Courses
                 </a>
                 <a href="{% url 'blog:blog_list' %}" style="display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;border-radius:.75rem;color:#334155;text-decoration:none;font-weight:600;font-size:.95rem;transition:background .2s;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='transparent'">
                     <i class="fas fa-rss" style="color:#8b5cf6;width:1.25rem;text-align:center;"></i> Blog
@@ -212,93 +201,57 @@
         <div style="height:3px;background:linear-gradient(90deg,#1e40af,#f97316,#7c3aed);"></div>
 
         <div class="mc-container" style="padding-top:3.5rem;padding-bottom:2rem;">
-            <div style="display:grid;grid-template-columns:1fr;gap:2.5rem;" class="md:grid-cols-5-custom">
+            <div class="mc-footer-grid">
                 <!-- Brand column -->
-                <div style="grid-column: span 2;">
-                    <a href="{% url 'landing_page:index' %}" class="mc-logo" style="margin-bottom:1.25rem;display:inline-flex;">
-                        <div class="mc-logo-icon" style="width:2.5rem;height:2.5rem;font-size:1.125rem;">
-                            <i class="fas fa-bolt"></i>
-                        </div>
-                        <span class="mc-logo-text" style="font-size:1.5rem;">My<span>Class</span></span>
-                    </a>
-                    <p style="color:#94a3b8;line-height:1.75;margin:1rem 0 1.25rem;font-size:.9375rem;max-width:300px;">
+                <div>
+                    {% include "partials/brand.html" %}
+                    <p style="color:#94a3b8;line-height:1.75;margin:1rem 0 1.25rem;font-size:.9375rem;max-width:340px;">
                         Live coding classes and project-led learning for people who want to build useful software with confidence.
                     </p>
-                    <div style="display:flex;gap:.5rem;margin-bottom:1.5rem;">
-                        <a href="#" class="mc-social-btn" title="Facebook"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#" class="mc-social-btn" title="Instagram"><i class="fab fa-instagram"></i></a>
-                        <a href="#" class="mc-social-btn" title="YouTube"><i class="fab fa-youtube"></i></a>
-                        <a href="#" class="mc-social-btn" title="Telegram"><i class="fab fa-telegram"></i></a>
-                        <a href="#" class="mc-social-btn" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                    </div>
                     <div style="font-size:.875rem;color:#94a3b8;display:flex;flex-direction:column;gap:.5rem;">
-                        <span><i class="fas fa-envelope" style="color:#f97316;margin-right:.5rem;"></i>info@myclass.live</span>
+                        {% if SUPPORT_EMAIL %}
+                        <a href="mailto:{{ SUPPORT_EMAIL }}" class="mc-footer-link"><i class="fas fa-envelope" style="color:#f97316;margin-right:.5rem;"></i>{{ SUPPORT_EMAIL }}</a>
+                        {% endif %}
                         <span><i class="fas fa-location-dot" style="color:#f97316;margin-right:.5rem;"></i>Pune, Maharashtra, India</span>
                     </div>
                 </div>
 
-                <!-- Batches & Explore column -->
-                <div>
-                    <h4 style="font-weight:700;font-size:1rem;color:#fff;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:1px solid rgba(255,255,255,.08);">
-                        <span style="color:#f97316;">▸</span> Catalog
-                    </h4>
-                    <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.625rem;">
-                        <li><a href="{% url 'landing_page:batches_and_explore' %}" class="mc-footer-link">Live Batches</a></li>
-                        <li><a href="{% url 'landing_page:batches_and_explore' %}" class="mc-footer-link">Explore Courses</a></li>
-                    </ul>
-                </div>
-
                 <!-- Learning column -->
                 <div>
-                    <h4 style="font-weight:700;font-size:1rem;color:#fff;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:1px solid rgba(255,255,255,.08);">
-                        <span style="color:#3b82f6;">▸</span> Learning
-                    </h4>
-                    <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.625rem;">
-                        <li><a href="{% url 'landing_page:batches_and_explore' %}" class="mc-footer-link">Course Catalog</a></li>
-                        <li><a href="{% url 'landing_page:index' %}#paths" class="mc-footer-link">Learning Paths</a></li>
-                        <li><a href="{% url 'landing_page:contact' %}" class="mc-footer-link">Ask a Question</a></li>
+                    <h4 class="mc-footer-title">Learning</h4>
+                    <ul class="mc-footer-list">
+                        <li><a href="{% url 'landing_page:batches_and_explore' %}" class="mc-footer-link">Courses</a></li>
+                        <li><a href="{% url 'landing_page:index' %}#paths" class="mc-footer-link">Learning paths</a></li>
+                        <li><a href="{% url 'blog:blog_list' %}" class="mc-footer-link">Blog</a></li>
+                        <li><a href="{% url 'reviews:review_list' %}" class="mc-footer-link">Student reviews</a></li>
                     </ul>
                 </div>
 
                 <!-- Company column -->
                 <div>
-                    <h4 style="font-weight:700;font-size:1rem;color:#fff;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:1px solid rgba(255,255,255,.08);">
-                        <span style="color:#7c3aed;">▸</span> Company
-                    </h4>
-                    <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.625rem;">
-                        <li><a href="{% url 'landing_page:about_us' %}" class="mc-footer-link">About Us</a></li>
+                    <h4 class="mc-footer-title">Company</h4>
+                    <ul class="mc-footer-list">
+                        <li><a href="{% url 'landing_page:about_us' %}" class="mc-footer-link">About us</a></li>
                         <li><a href="{% url 'landing_page:careers' %}" class="mc-footer-link">Careers</a></li>
-                        <li><a href="{% url 'landing_page:contact' %}" class="mc-footer-link">Contact Us</a></li>
-                        <li><a href="{% url 'blog:blog_list' %}" class="mc-footer-link">Blog</a></li>
-                        <li><a href="{% url 'landing_page:privacy_policy' %}" class="mc-footer-link">Privacy Policy</a></li>
-                        <li><a href="{% url 'landing_page:terms_of_service' %}" class="mc-footer-link">Terms of Service</a></li>
+                        <li><a href="{% url 'landing_page:contact' %}" class="mc-footer-link">Contact us</a></li>
+                        <li><a href="{% url 'landing_page:privacy_policy' %}" class="mc-footer-link">Privacy policy</a></li>
+                        <li><a href="{% url 'landing_page:terms_of_service' %}" class="mc-footer-link">Terms of service</a></li>
                     </ul>
                 </div>
             </div>
 
-            <div style="margin-top:3rem;padding:2rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:.75rem;display:grid;grid-template-columns:1fr;gap:1.25rem;align-items:center;">
-                <div>
-                    <h4 style="font-size:1.0625rem;font-weight:700;color:#fff;margin-bottom:.35rem;">Need help choosing a course?</h4>
-                    <p style="color:#94a3b8;font-size:.875rem;margin:0;">Tell us where you are starting and what you want to build.</p>
-                </div>
-                <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-primary" style="justify-self:start;">Contact MyClass <i class="fas fa-arrow-right"></i></a>
-            </div>
-
             <!-- Bottom bar -->
             <div style="margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
-                <p style="color:#475569;font-size:.8125rem;margin:0;">
-                    &copy; 2026 MyClass. All rights reserved.
+                <p style="color:#94a3b8;font-size:.8125rem;margin:0;">
+                    &copy; {% now "Y" %} {{ SITE_NAME }} by {{ SITE_OWNER }}. All rights reserved.
                 </p>
-                <p style="color:#334155;font-size:.8125rem;margin:0;">
-                    Developed by <a href="https://www.darkbasalt.com" target="_blank" rel="noopener noreferrer" style="color:#64748b;hover:color:#94a3b8;text-decoration:none;transition:color .2s;">Dark Basalt</a>
-                </p>
+                <a href="{{ SITE_OWNER_URL }}" target="_blank" rel="noopener noreferrer" class="mc-footer-link">{{ SITE_OWNER }}</a>
             </div>
         </div>
     </footer>
 
     {% include "chatbot/widget.html" %}
 
-    <script src="{% static 'js/core_base/script.js' %}"></script>
     <script>
     (function() {
         // ── Scroll Progress Bar ──

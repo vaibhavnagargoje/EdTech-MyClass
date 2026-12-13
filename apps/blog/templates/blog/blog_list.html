@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Latest Articles &amp; Tutorials - MyClass{% endblock title %}
+{% block title %}Blog{% endblock title %}
 
 {% block head %}
 <style>
@@ -84,7 +84,7 @@
     <!-- Blog Posts Section -->
     <section class="code-section" style="padding: 4.5rem 0;">
         <div class="mc-container">
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 2rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 2rem;">
                 {% for post in posts %}
                 <article class="blog-card">
                     <div class="blog-card-img-wrapper">
