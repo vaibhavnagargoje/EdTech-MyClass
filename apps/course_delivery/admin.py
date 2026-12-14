@@ -1,16 +1,64 @@
 from django.contrib import admin
-from .models import CourseSession, CourseResource, StudentDeliverable
+from django.utils.html import format_html
+
+from .models import (
+    Announcement, Assignment, CourseResource, CourseSession, Doubt, Module, StudentDeliverable, Submission,
+)
+
+
+def typed_text(text):
+    """Show what a student typed with its line breaks and code indentation."""
+    return format_html('<div style="white-space: pre-wrap;">{}</div>', text) if text else '-'
+
+
+class WaitingFilter(admin.SimpleListFilter):
+    """Show only what still needs the teacher: rows where `field` is empty."""
+    title = 'status'
+    parameter_name = 'status'
+    field = ''
+    labels = ('Waiting', 'Done')
+
+    def lookups(self, request, model_admin):
+        return [('waiting', self.labels[0]), ('done', self.labels[1])]
+
+    def queryset(self, request, queryset):
+        if self.value() in ('waiting', 'done'):
+            return queryset.filter(**{f'{self.field}__isnull': self.value() == 'waiting'})
+        return queryset
+
+
+class MarksFilter(WaitingFilter):
+    field = 'marks'
+    labels = ('Needs marking', 'Marked')
+
+
+class AnswerFilter(WaitingFilter):
+    field = 'answered_at'
+    labels = ('Unanswered', 'Answered')
+
+
+@admin.register(Module)
+class ModuleAdmin(admin.ModelAdmin):
+    list_display = ('title', 'product', 'display_order')
+    list_editable = ('display_order',)
+    list_filter = ('product',)
+    list_select_related = ('product',)
+    search_fields = ('title', 'product__name')
+    autocomplete_fields = ['product']
+    ordering = ['product__name', 'display_order', 'id']
+
 
 @admin.register(CourseSession)
 class CourseSessionAdmin(admin.ModelAdmin):
-    list_display = ('title', 'product', 'start_time', 'meeting_platform', 'status', 'is_public')
+    list_display = ('title', 'product', 'module', 'start_time', 'meeting_platform', 'status', 'is_public')
     list_filter = ('meeting_platform', 'start_time', 'is_public', 'product')
+    list_select_related = ('product', 'module__product')
     search_fields = ('title', 'product__name', 'description')
-    autocomplete_fields = ['product', 'specific_users']
-    
+    autocomplete_fields = ['product', 'module', 'specific_users']
+
     fieldsets = (
         ('Course Info', {
-            'fields': ('product', 'title', 'description')
+            'fields': ('product', 'module', 'title', 'description', 'thumbnail')
         }),
         ('Schedule', {
             'fields': ('start_time', 'end_time')
@@ -24,20 +72,22 @@ class CourseSessionAdmin(admin.ModelAdmin):
         }),
     )
 
+
 @admin.register(CourseResource)
 class CourseResourceAdmin(admin.ModelAdmin):
-    list_display = ('title', 'product', 'resource_type', 'display_order', 'created_at')
+    list_display = ('title', 'product', 'module', 'resource_type', 'display_order', 'created_at')
     list_filter = ('resource_type', 'product', 'created_at')
+    list_select_related = ('product', 'module__product')
     search_fields = ('title', 'product__name', 'content')
-    autocomplete_fields = ['product', 'specific_users']
+    autocomplete_fields = ['product', 'module', 'specific_users']
     list_editable = ('display_order',)
-    
+
     fieldsets = (
         ('Resource Info', {
-            'fields': ('product', 'title', 'resource_type', 'display_order')
+            'fields': ('product', 'module', 'title', 'resource_type', 'display_order')
         }),
         ('Content', {
-            'fields': ('content', 'video_url', 'file_upload')
+            'fields': ('content', 'video_url', 'file_upload', 'thumbnail')
         }),
         ('Access Control', {
             'fields': ('is_public', 'specific_users'),
@@ -45,18 +95,89 @@ class CourseResourceAdmin(admin.ModelAdmin):
         }),
     )
 
+
 @admin.register(StudentDeliverable)
 class StudentDeliverableAdmin(admin.ModelAdmin):
     list_display = ('title', 'student', 'product', 'created_at')
     list_filter = ('product', 'created_at')
     search_fields = ('title', 'student__username', 'student__email')
     autocomplete_fields = ['student', 'product', 'session']
-    
+
     fieldsets = (
         ('Recipient', {
             'fields': ('student', 'product', 'session')
         }),
-          ('File Details', {
-        'fields': ('title', 'file_upload', 'remarks')
-    }),
+        ('File Details', {
+            'fields': ('title', 'file_upload', 'remarks')
+        }),
     )
+
+
+@admin.register(Assignment)
+class AssignmentAdmin(admin.ModelAdmin):
+    list_display = ('title', 'product', 'module', 'due_date', 'max_marks')
+    list_filter = ('product', 'due_date')
+    list_select_related = ('product', 'module__product')
+    search_fields = ('title', 'product__name')
+    autocomplete_fields = ['product', 'module']
+    fields = ('product', 'module', 'title', 'instructions', 'attachment', 'due_date', 'max_marks')
+
+
+@admin.register(Submission)
+class SubmissionAdmin(admin.ModelAdmin):
+    """Students hand in their work on the website. Here the teacher only marks it."""
+    list_display = ('assignment', 'student', 'submitted_at', 'timing', 'marks')
+    list_filter = (MarksFilter, 'assignment__product', 'submitted_at')
+    list_select_related = ('assignment__product', 'student')
+    search_fields = ('assignment__title', 'student__username', 'student__email')
+    readonly_fields = ('assignment', 'student', 'submitted_at', 'timing', 'link', 'file', 'student_note')
+
+    fieldsets = (
+        ('Student work', {
+            'fields': ('assignment', 'student', 'submitted_at', 'timing', 'link', 'file', 'student_note')
+        }),
+        ('Your marks', {
+            'fields': ('marks', 'feedback')
+        }),
+    )
+
+    @admin.display(description='Timing')
+    def timing(self, submission):
+        return 'Late' if submission.is_late else 'On time'
+
+    @admin.display(description='Note')
+    def student_note(self, submission):
+        return typed_text(submission.note)
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(Announcement)
+class AnnouncementAdmin(admin.ModelAdmin):
+    list_display = ('title', 'product', 'is_active', 'expires_at', 'created_at')
+    list_filter = ('is_active', 'product')
+    search_fields = ('title', 'message')
+    autocomplete_fields = ['product']
+
+
+@admin.register(Doubt)
+class DoubtAdmin(admin.ModelAdmin):
+    """Students ask on the website. Here the teacher only replies."""
+    list_display = ('question_start', 'student', 'product', 'created_at', 'answered_at')
+    list_filter = (AnswerFilter, 'product', 'created_at')
+    list_select_related = ('student', 'product')
+    search_fields = ('question', 'student__username', 'student__email')
+    readonly_fields = ('student', 'product', 'module', 'full_question', 'created_at', 'answered_at')
+    fields = ('student', 'product', 'module', 'created_at', 'full_question', 'answer', 'answered_at')
+
+    @admin.display(description='Question')
+    def question_start(self, doubt):
+        return doubt.question[:80]
+
+    @admin.display(description='Question')
+    def full_question(self, doubt):
+        return typed_text(doubt.question)
+
+    def has_add_permission(self, request):
+        return False

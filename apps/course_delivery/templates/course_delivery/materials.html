@@ -1,0 +1,26 @@
+{% extends "dashboard/core_base.html" %}
+
+{% block title %}Study Material{% endblock title %}
+
+{% block content %}
+{% include "course_delivery/_course_header.html" with title="Study Material" %}
+
+<nav class="app-tabs" aria-label="Kind of material">
+    {% for value, label in types %}
+    <a href="?type={{ value }}" class="app-tab {% if value == selected %}is-active{% endif %}" {% if value == selected %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+</nav>
+
+{% for group in groups %}
+<section class="app-card">
+    <h2 class="app-section-title">{{ group.title }}</h2>
+    {% for item in group.items %}{% include "course_delivery/_material_row.html" %}{% endfor %}
+</section>
+{% empty %}
+<div class="app-card app-empty">
+    <i class="fas fa-book" aria-hidden="true"></i>
+    <h2>Nothing here yet</h2>
+    <p>{% if selected %}This course has no material of this kind.{% else %}Your teacher has not added study material yet.{% endif %}</p>
+</div>
+{% endfor %}
+{% endblock content %}

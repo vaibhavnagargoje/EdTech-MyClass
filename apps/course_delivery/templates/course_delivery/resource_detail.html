@@ -3,23 +3,24 @@
 {% block title %}{{ resource.title }}{% endblock title %}
 
 {% block content %}
-<a href="{% url 'dashboard:dashboard' %}?course={{ product.id }}" class="app-link app-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ product.name }}</a>
+{% include "course_delivery/_back_link.html" with item=resource %}
 
 <div class="app-card">
     <h1 class="app-title">{{ resource.title }}</h1>
 
     {% if resource.embed_url %}
-    <iframe class="app-video" style="margin-top:1.25rem;" src="{{ resource.embed_url }}" title="{{ resource.title }}"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    {% include "course_delivery/_video.html" with url=resource.embed_url title=resource.title %}
     {% elif resource.video_url %}
     <p style="margin:1.25rem 0 0;"><a href="{{ resource.video_url }}" target="_blank" rel="noopener" class="mc-btn mc-btn-primary"><i class="fas fa-play" aria-hidden="true"></i> Watch video</a></p>
     {% endif %}
 
-    {% if resource.content %}<div class="prose max-w-none" style="margin-top:1.25rem;">{{ resource.content|urlize|linebreaks }}</div>{% endif %}
+    {% if resource.content %}<div class="app-text" style="margin-top:1.25rem;">{{ resource.content|urlize }}</div>{% endif %}
 
     {% if resource.file_upload %}
     <p style="margin:1.25rem 0 0;"><a href="{{ resource.file_upload.url }}" download class="mc-btn mc-btn-primary"><i class="fas fa-download" aria-hidden="true"></i> Download file</a></p>
     {% endif %}
+
+    {% url 'dashboard:course_delivery:resource_done' resource.id as done_url %}
+    {% include "course_delivery/_done_button.html" %}
 </div>
 {% endblock content %}

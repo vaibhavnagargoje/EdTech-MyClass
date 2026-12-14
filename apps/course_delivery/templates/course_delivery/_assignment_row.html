@@ -1,0 +1,16 @@
+{# Needs: item, an assignment with .submission (or None). Optional: hide_module #}
+<div class="app-row app-assignment-row">
+    <span class="app-row-icon {% if item.submission %}is-done{% endif %}"><i class="fas {% if item.submission %}fa-check{% else %}{{ item.icon }}{% endif %}" aria-hidden="true"></i></span>
+    <div class="app-row-text">
+        <strong>{{ item.title }}</strong>
+        <span class="app-muted">{% if item.submission %}Handed in {{ item.submission.submitted_at|date:"j M Y" }}{% elif item.due_date %}Due {{ item.due_date|date:"D, j M" }} at {{ item.due_date|date:"g:i A" }}{% else %}No due date{% endif %}{% if item.module and not hide_module %} &middot; {{ item.module.title }}{% endif %}</span>
+    </div>
+    {% if item.submission.is_marked %}
+    <span class="app-badge is-green">{{ item.submission.marks }} / {{ item.max_marks }}</span>
+    {% elif item.submission.is_late %}
+    <span class="app-badge is-amber">Late</span>
+    {% elif item.is_overdue and not item.submission %}
+    <span class="app-badge is-amber">Overdue</span>
+    {% endif %}
+    <a href="{{ item.get_absolute_url }}" class="app-link">Open<span class="sr-only"> {{ item.title }}</span></a>
+</div>

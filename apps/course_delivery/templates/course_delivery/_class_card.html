@@ -1,0 +1,19 @@
+{# One class: upcoming, live, recorded, or finished without a recording. Needs: session. Optional: hide_module #}
+{% with status=session.status %}
+<a href="{{ session.get_absolute_url }}" class="app-lesson">
+    <span class="app-lesson-image">
+        {% if session.thumbnail_url %}
+        <img src="{{ session.thumbnail_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+        {% else %}
+        <span class="app-lesson-date" aria-hidden="true"><strong>{{ session.start_time|date:"j" }}</strong>{{ session.start_time|date:"F" }}</span>
+        {% endif %}
+        {% include "course_delivery/_class_tag.html" %}
+        {% if session.has_recording %}<span class="app-play {% if session.is_done %}is-done{% endif %}" aria-hidden="true"><i class="fas {% if session.is_done %}fa-check{% else %}fa-play{% endif %}"></i></span>{% endif %}
+    </span>
+    <span class="app-lesson-body">
+        <strong>{{ session.title }}</strong>
+        <span class="app-muted">{{ session.start_time|date:"D, j M" }}{% if session.is_done %} &middot; Done{% elif status == 'Completed' %}{% if not session.has_recording %} &middot; No recording yet{% endif %}{% else %} at {{ session.start_time|date:"g:i A" }}{% endif %}</span>
+        {% if session.module and not hide_module %}<span class="app-muted">{{ session.module.title }}</span>{% endif %}
+    </span>
+</a>
+{% endwith %}

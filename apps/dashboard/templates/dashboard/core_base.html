@@ -20,15 +20,23 @@
 
 {% with page=request.resolver_match.view_name|default:"" %}
 <nav class="app-sidebar" id="appMenu" aria-label="Main menu">
-    <a href="{% url 'dashboard:dashboard' %}" class="app-menu-link {% if page == 'dashboard:dashboard' or 'course_delivery' in page %}is-active{% endif %}">
+    <span class="app-menu-label">Learn</span>
+    <a href="{% url 'dashboard:dashboard' %}" class="app-menu-link {% if page == 'dashboard:dashboard' or 'course_delivery' in page and 'delivery:schedule' not in page %}is-active{% endif %}">
         <i class="fas fa-book-open" aria-hidden="true"></i> My Learning
     </a>
+    <a href="{% url 'dashboard:course_delivery:schedule' %}" class="app-menu-link {% if 'delivery:schedule' in page %}is-active{% endif %}">
+        <i class="fas fa-calendar-days" aria-hidden="true"></i> Weekly Schedule
+    </a>
+
+    <span class="app-menu-label">Courses</span>
     <a href="{% url 'dashboard:products:products' %}" class="app-menu-link {% if 'products:' in page or page == 'course_detail' or page == 'checkout:checkout_view' %}is-active{% endif %}">
         <i class="fas fa-magnifying-glass" aria-hidden="true"></i> Browse Courses
     </a>
     <a href="{% url 'user:my_purchases' %}" class="app-menu-link {% if page == 'user:my_purchases' %}is-active{% endif %}">
         <i class="fas fa-bag-shopping" aria-hidden="true"></i> My Purchases
     </a>
+
+    <span class="app-menu-label">Account</span>
     <a href="{% url 'user:user_profile' %}" class="app-menu-link {% if page == 'user:user_profile' %}is-active{% endif %}">
         <i class="fas fa-user" aria-hidden="true"></i> Profile
     </a>

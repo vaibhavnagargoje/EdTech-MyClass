@@ -1,0 +1,34 @@
+{% extends "dashboard/core_base.html" %}
+
+{% block title %}Doubts{% endblock title %}
+
+{% block content %}
+{% include "course_delivery/_course_header.html" with title="Doubts" %}
+
+<section class="app-card">
+    <h2 class="app-section-title">Ask a question</h2>
+    {# The course is in the address, so a question asked in an old tab still reaches the right course. #}
+    <form method="post" action="?course={{ course.id }}" class="app-form" data-once novalidate>
+        {% csrf_token %}
+        {% if form.fields.module.queryset %}{% include "partials/field.html" with field=form.module label="About" %}{% endif %}
+        {% include "partials/field.html" with field=form.question label="Your question" help="Only you and your teacher can see this." %}
+        <div><button type="submit" class="mc-btn mc-btn-primary">Send question</button></div>
+    </form>
+</section>
+
+{% if doubts %}
+<section class="app-card">
+    <h2 class="app-section-title">Your questions</h2>
+    {% for doubt in doubts %}
+    <article class="app-doubt">
+        <div class="app-section-head">
+            <span class="app-muted">{{ doubt.created_at|date:"j M Y" }}{% if doubt.module %} &middot; {{ doubt.module.title }}{% endif %}</span>
+            {% if doubt.answered_at %}<span class="app-badge is-green">Answered</span>{% else %}<span class="app-badge">Waiting for reply</span>{% endif %}
+        </div>
+        <div class="app-text">{{ doubt.question }}</div>
+        {% if doubt.answered_at %}<div class="app-reply"><strong>Reply from your teacher</strong><div class="app-text">{{ doubt.answer|urlize }}</div></div>{% endif %}
+    </article>
+    {% endfor %}
+</section>
+{% endif %}
+{% endblock content %}

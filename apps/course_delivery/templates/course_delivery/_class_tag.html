@@ -1,0 +1,2 @@
+{# "Live now" or "Upcoming". A finished class has no tag. Needs: session #}
+{% if session.status == 'Live' %}<span class="app-badge is-red">Live now</span>{% elif session.status == 'Upcoming' %}<span class="app-badge is-blue">Upcoming</span>{% endif %}

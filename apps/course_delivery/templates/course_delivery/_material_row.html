@@ -1,0 +1,16 @@
+{# One video, note or file. Needs: item with is_done #}
+<div class="app-row">
+    {% if item.thumbnail_url %}
+    <span class="app-row-thumb">
+        <img src="{{ item.thumbnail_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+        {% if item.is_done or item.resource_type == 'video' %}<span class="app-play {% if item.is_done %}is-done{% endif %}" aria-hidden="true"><i class="fas {% if item.is_done %}fa-check{% else %}fa-play{% endif %}"></i></span>{% endif %}
+    </span>
+    {% else %}
+    <span class="app-row-icon {% if item.is_done %}is-done{% endif %}"><i class="fas {% if item.is_done %}fa-check{% else %}{{ item.icon }}{% endif %}" aria-hidden="true"></i></span>
+    {% endif %}
+    <div class="app-row-text">
+        <strong>{{ item.title }}</strong>
+        <span class="app-muted">{{ item.kind_label }}{% if item.is_done %} &middot; Done{% endif %}</span>
+    </div>
+    <a href="{{ item.get_absolute_url }}" class="app-link">Open<span class="sr-only"> {{ item.title }}</span></a>
+</div>

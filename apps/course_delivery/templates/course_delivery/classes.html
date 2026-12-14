@@ -1,0 +1,36 @@
+{% extends "dashboard/core_base.html" %}
+
+{% block title %}Classes{% endblock title %}
+
+{% block content %}
+{% include "course_delivery/_course_header.html" with title="Classes" %}
+
+{% for session in content.live %}
+{% include "course_delivery/_class_banner.html" %}
+{% endfor %}
+
+<section class="app-section">
+    <div class="app-section-head">
+        <h2 class="app-section-title">Upcoming</h2>
+        <a href="{% url 'dashboard:course_delivery:schedule' %}" class="app-link">Weekly schedule</a>
+    </div>
+    {% if content.upcoming %}
+    <div class="app-lesson-grid">
+        {% for session in content.upcoming %}{% include "course_delivery/_class_card.html" %}{% endfor %}
+    </div>
+    {% else %}
+    <p class="app-card app-muted">No class is planned right now.</p>
+    {% endif %}
+</section>
+
+<section class="app-section">
+    <h2 class="app-section-title">Recordings</h2>
+    {% if content.recordings %}
+    <div class="app-lesson-grid">
+        {% for session in content.recordings %}{% include "course_delivery/_class_card.html" %}{% endfor %}
+    </div>
+    {% else %}
+    <p class="app-card app-muted">Recordings of finished classes will appear here.</p>
+    {% endif %}
+</section>
+{% endblock content %}

@@ -1,0 +1,15 @@
+{# Needs: done_url, is_done, next_lesson #}
+<div class="app-actions">
+    <form method="post" action="{{ done_url }}" data-once>
+        {% csrf_token %}
+        {% if is_done %}
+        <input type="hidden" name="done" value="0">
+        <span class="app-badge is-green"><i class="fas fa-check" aria-hidden="true"></i> Done</span>
+        <button type="submit" class="app-text-button app-link">Mark as not done</button>
+        {% else %}
+        <input type="hidden" name="done" value="1">
+        <button type="submit" class="mc-btn mc-btn-secondary mc-btn-sm"><i class="fas fa-check" aria-hidden="true"></i> Mark as done</button>
+        {% endif %}
+    </form>
+    {% if next_lesson %}<a href="{{ next_lesson.get_absolute_url }}" class="app-link app-next">Next: {{ next_lesson.title }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
+</div>

@@ -3,29 +3,52 @@
 {% block title %}My Learning{% endblock title %}
 
 {% block content %}
-<div class="app-header">
-    <div>
-        <h1 class="app-title">Hi, {{ user.first_name|default:user.username }}</h1>
-        {% if course %}
-        <p class="app-subtitle">
-            {{ course.name }}{% if access %} &middot; access until {{ access.expiry_date|date:"j M Y" }}{% endif %}
-        </p>
+{% if course %}
+<section class="app-hero">
+    <div class="app-hero-top">
+        <div class="app-hero-text">
+            <span class="app-hero-label">Hi {{ user.first_name|default:user.username }}, your course</span>
+            <h1 class="app-hero-title">{{ course.name }}</h1>
+            {% if access %}<span class="app-hero-note">Access until {{ access.expiry_date|date:"j M Y" }}</span>{% endif %}
+        </div>
+        {% include "course_delivery/_course_switch.html" %}
+    </div>
+    {% if content.percent is not None %}
+    <div class="app-hero-bottom">
+        <div class="app-hero-progress">
+            <span>{{ content.percent }}% complete</span>
+            {% include "course_delivery/_progress.html" with percent=content.percent %}
+        </div>
+        {% if content.next_lesson %}
+        <a href="{{ content.next_lesson.get_absolute_url }}" class="mc-btn mc-btn-primary mc-btn-sm app-hero-button"><i class="fas fa-play" aria-hidden="true"></i> <span>Continue: {{ content.next_lesson.title|truncatechars:32 }}</span></a>
+        {% else %}
+        <span class="app-badge is-green"><i class="fas fa-check" aria-hidden="true"></i> All lessons done</span>
         {% endif %}
     </div>
-    {% if courses|length > 1 %}
-    <form method="get">
-        <label class="sr-only" for="courseSelect">Choose a course</label>
-        <select id="courseSelect" name="course" class="app-input" onchange="this.form.submit()">
-            {% for item in courses %}
-            <option value="{{ item.id }}" {% if item.id == course.id %}selected{% endif %}>{{ item.name }}</option>
-            {% endfor %}
-        </select>
-        <noscript><button type="submit" class="mc-btn mc-btn-ghost">Open</button></noscript>
-    </form>
     {% endif %}
+</section>
+{% else %}
+<div class="app-header">
+    <h1 class="app-title">Hi, {{ user.first_name|default:user.username }}</h1>
 </div>
+{% endif %}
 
-{% if not courses %}
+{% if announcements %}
+<section class="app-notices" aria-label="Announcements">
+    {% for notice in announcements %}
+    <div class="app-notice">
+        <i class="fas fa-bullhorn" aria-hidden="true"></i>
+        <div>
+            <strong>{{ notice.title }}</strong>
+            {% if notice.message %}<div class="app-text">{{ notice.message|urlize }}</div>{% endif %}
+            <span class="app-muted">{% if notice.product %}{{ notice.product.name }} &middot; {% endif %}{{ notice.created_at|date:"j M Y" }}</span>
+        </div>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if not course %}
 <div class="app-card app-empty">
     <i class="fas fa-book-open" aria-hidden="true"></i>
     <h2>You have no courses yet</h2>
@@ -33,89 +56,91 @@
     <a href="{% url 'dashboard:products:products' %}" class="mc-btn mc-btn-primary">Browse courses</a>
 </div>
 
-{% elif is_empty %}
+{% else %}
+{% for session in first_classes %}
+{% include "course_delivery/_class_banner.html" %}
+{% endfor %}
+
+<nav class="app-tiles" aria-label="Course sections">
+    <a href="{% url 'dashboard:course_delivery:classes' %}" class="app-tile">
+        <i class="fas fa-video" aria-hidden="true"></i>
+        <span><strong>Classes</strong>{% if content.live %}Live now{% else %}{{ content.upcoming|length }} upcoming{% endif %}</span>
+    </a>
+    <a href="{% url 'dashboard:course_delivery:materials' %}" class="app-tile">
+        <i class="fas fa-book" aria-hidden="true"></i>
+        <span><strong>Study Material</strong>{{ content.resources|length }} item{{ content.resources|length|pluralize }}</span>
+    </a>
+    <a href="{% url 'dashboard:course_delivery:assignments' %}" class="app-tile">
+        <i class="fas fa-laptop-code" aria-hidden="true"></i>
+        <span><strong>Assignments</strong>{{ content.assignments_to_do|length }} to do</span>
+    </a>
+    <a href="{% url 'dashboard:course_delivery:tests' %}" class="app-tile">
+        <i class="fas fa-list-check" aria-hidden="true"></i>
+        <span><strong>Tests</strong>Coming soon</span>
+    </a>
+    <a href="{% url 'dashboard:course_delivery:doubts' %}" class="app-tile">
+        <i class="fas fa-circle-question" aria-hidden="true"></i>
+        <span><strong>Doubts</strong>Ask your teacher</span>
+    </a>
+</nav>
+
+{% if is_empty %}
 <div class="app-card app-empty">
     <i class="fas fa-calendar-check" aria-hidden="true"></i>
     <h2>You are enrolled</h2>
     <p>Your teacher has not added classes or materials yet. They will appear here as soon as they are ready.</p>
     <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-ghost">Ask a question</a>
 </div>
+{% endif %}
 
-{% else %}
-{% for session in live_sessions %}
-<section class="app-card is-live">
-    <div class="app-row">
-        <div class="app-row-text">
-            <span class="app-badge is-red">Live now</span>
-            <h2 class="app-section-title" style="margin:.5rem 0 .25rem;">{{ session.title }}</h2>
-            <span class="app-muted">Until {{ session.end_time|date:"g:i A" }} on {{ session.get_meeting_platform_display }}{% if session.meeting_password %} &middot; Password: {{ session.meeting_password }}{% endif %}</span>
-        </div>
-        <a href="{{ session.meeting_link }}" target="_blank" rel="noopener" class="mc-btn mc-btn-primary"><i class="fas fa-video" aria-hidden="true"></i> Join class</a>
+{% if content.modules %}
+<section class="app-section">
+    <div class="app-section-head">
+        <h2 class="app-section-title">Modules</h2>
+        <a href="{% url 'dashboard:course_delivery:schedule' %}" class="mc-btn mc-btn-ghost mc-btn-sm"><i class="fas fa-calendar-days" aria-hidden="true"></i> Weekly schedule</a>
     </div>
-</section>
-{% endfor %}
-
-{% if upcoming_sessions %}
-<section class="app-card">
-    <h2 class="app-section-title">Upcoming classes</h2>
-    {% for session in upcoming_sessions %}
-    <div class="app-row">
-        <span class="app-row-icon"><i class="fas fa-calendar" aria-hidden="true"></i></span>
-        <div class="app-row-text">
-            <strong>{{ session.title }}</strong>
-            <span class="app-muted">{{ session.start_time|date:"D, j M" }} at {{ session.start_time|date:"g:i A" }}</span>
-        </div>
-        <a href="{% url 'dashboard:course_delivery:session_detail' session.id %}" class="app-link">Details</a>
+    <div class="app-module-grid">
+        {% for group in content.modules %}
+        <a href="{% if group.module %}{{ group.module.get_absolute_url }}{% else %}{% url 'dashboard:course_delivery:other_lessons' %}{% endif %}" class="app-module">
+            <span class="app-module-mark" aria-hidden="true">{{ group.title|slice:":2" }}</span>
+            <span class="app-module-title">{{ group.title }}</span>
+            {% if group.percent is not None %}
+            <span class="app-module-progress">{{ group.percent }}%{% include "course_delivery/_progress.html" with percent=group.percent %}</span>
+            {% endif %}
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </a>
+        {% endfor %}
     </div>
-    {% endfor %}
+    <p class="app-muted" style="margin:.75rem 0 0;">Progress counts materials, class recordings and assignments.</p>
 </section>
 {% endif %}
 
-{% if resources %}
-<section class="app-card">
-    <h2 class="app-section-title">Course materials</h2>
-    {% for resource in resources %}
-    <div class="app-row">
-        <span class="app-row-icon"><i class="fas {% if resource.resource_type == 'video' %}fa-play{% elif resource.resource_type == 'document' %}fa-file-lines{% else %}fa-note-sticky{% endif %}" aria-hidden="true"></i></span>
-        <div class="app-row-text">
-            <strong>{{ resource.title }}</strong>
-            <span class="app-muted">{% if resource.resource_type == 'video' %}Video{% elif resource.resource_type == 'document' %}File{% else %}Notes{% endif %}</span>
-        </div>
-        <a href="{% url 'dashboard:course_delivery:resource_detail' resource.id %}" class="app-link">Open</a>
+{% if upcoming %}
+<section class="app-section">
+    <div class="app-section-head">
+        <h2 class="app-section-title">Upcoming classes</h2>
+        <a href="{% url 'dashboard:course_delivery:classes' %}" class="app-link">All classes</a>
     </div>
-    {% endfor %}
-</section>
-{% endif %}
-
-{% if recordings %}
-<section class="app-card">
-    <h2 class="app-section-title">Class recordings</h2>
-    {% for session in recordings %}
-    <div class="app-row">
-        <span class="app-row-icon"><i class="fas fa-circle-play" aria-hidden="true"></i></span>
-        <div class="app-row-text">
-            <strong>{{ session.title }}</strong>
-            <span class="app-muted">{{ session.start_time|date:"j M Y" }}</span>
-        </div>
-        <a href="{{ session.recording_url }}" target="_blank" rel="noopener" class="app-link">Watch</a>
+    <div class="app-lesson-grid">
+        {% for session in upcoming %}{% include "course_delivery/_class_card.html" %}{% endfor %}
     </div>
-    {% endfor %}
 </section>
 {% endif %}
 
 {% if documents %}
-<section class="app-card">
+<section class="app-section">
     <h2 class="app-section-title">Files for you</h2>
-    {% for document in documents %}
-    <div class="app-row">
-        <span class="app-row-icon"><i class="fas fa-file-arrow-down" aria-hidden="true"></i></span>
-        <div class="app-row-text">
-            <strong>{{ document.title }}</strong>
-            <span class="app-muted">{{ document.created_at|date:"j M Y" }}{% if document.remarks %} &middot; {{ document.remarks }}{% endif %}</span>
-        </div>
-        <a href="{{ document.file_upload.url }}" download class="app-link">Download</a>
+    <div class="app-module-grid">
+        {% for document in documents %}
+        <a href="{{ document.file_upload.url }}" download class="app-module">
+            <span class="app-module-mark" aria-hidden="true"><i class="fas fa-file-lines"></i></span>
+            <span class="app-module-title">{{ document.title }}
+                <span class="app-module-note">{{ document.created_at|date:"j M Y" }}{% if document.remarks %} &middot; {{ document.remarks }}{% endif %}</span>
+            </span>
+            <i class="fas fa-download" aria-hidden="true"></i><span class="sr-only">Download</span>
+        </a>
+        {% endfor %}
     </div>
-    {% endfor %}
 </section>
 {% endif %}
 {% endif %}

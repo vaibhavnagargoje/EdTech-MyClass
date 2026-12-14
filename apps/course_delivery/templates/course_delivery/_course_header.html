@@ -1,0 +1,18 @@
+{# Title and tabs of a page about the selected course. Needs: title, courses, course #}
+{% include "course_delivery/_back_to_learning.html" %}
+<div class="app-header">
+    <div>
+        <h1 class="app-title">{{ title }}</h1>
+        <p class="app-subtitle">{{ course.name }}</p>
+    </div>
+    {% include "course_delivery/_course_switch.html" %}
+</div>
+{% with page=request.resolver_match.url_name %}
+<nav class="app-course-nav" aria-label="Course sections">
+    <a href="{% url 'dashboard:course_delivery:classes' %}" {% if page == 'classes' %}class="is-active" aria-current="page"{% endif %}>Classes</a>
+    <a href="{% url 'dashboard:course_delivery:materials' %}" {% if page == 'materials' %}class="is-active" aria-current="page"{% endif %}><span class="hidden sm:inline">Study </span>Material</a>
+    <a href="{% url 'dashboard:course_delivery:assignments' %}" {% if page == 'assignments' %}class="is-active" aria-current="page"{% endif %}>Assignments</a>
+    <a href="{% url 'dashboard:course_delivery:tests' %}" {% if page == 'tests' %}class="is-active" aria-current="page"{% endif %}>Tests</a>
+    <a href="{% url 'dashboard:course_delivery:doubts' %}" {% if page == 'doubts' %}class="is-active" aria-current="page"{% endif %}>Doubts</a>
+</nav>
+{% endwith %}

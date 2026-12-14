@@ -1,0 +1,49 @@
+{% extends "dashboard/core_base.html" %}
+
+{% block title %}{{ assignment.title }}{% endblock title %}
+
+{% block content %}
+{% include "course_delivery/_back_link.html" with item=assignment %}
+
+<div class="app-card">
+    <h1 class="app-title">{{ assignment.title }}</h1>
+    <p class="app-subtitle">{% if assignment.due_date %}Due {{ assignment.due_date|date:"l, j F Y" }} at {{ assignment.due_date|date:"g:i A" }}{% else %}No due date{% endif %} &middot; {{ assignment.max_marks }} marks</p>
+    <div class="app-text" style="margin-top:1.25rem;">{{ assignment.instructions|urlize }}</div>
+    {% if assignment.attachment %}
+    <p style="margin:1.25rem 0 0;"><a href="{{ assignment.attachment.url }}" download class="mc-btn mc-btn-ghost mc-btn-sm"><i class="fas fa-download" aria-hidden="true"></i> Download file</a></p>
+    {% endif %}
+</div>
+
+{% if submission %}
+<section class="app-card">
+    <div class="app-section-head">
+        <h2 class="app-section-title">Your work</h2>
+        <span>
+            {% if submission.is_late %}<span class="app-badge is-amber">Late</span>{% endif %}
+            {% if submission.is_marked %}<span class="app-badge is-green">{{ submission.marks }} / {{ assignment.max_marks }}</span>{% else %}<span class="app-badge">Waiting for marks</span>{% endif %}
+        </span>
+    </div>
+    <p class="app-muted" style="margin:0;">Handed in {{ submission.submitted_at|date:"j M Y" }} at {{ submission.submitted_at|date:"g:i A" }}</p>
+    {% if submission.link %}<p class="app-break"><a href="{{ submission.link }}" target="_blank" rel="noopener" class="app-link">{{ submission.link }}</a></p>{% endif %}
+    {% if submission.file %}<p><a href="{{ submission.file.url }}" download class="app-link"><i class="fas fa-download" aria-hidden="true"></i> Your file</a></p>{% endif %}
+    {% if submission.note %}<div class="app-text" style="margin-top:.75rem;">{{ submission.note }}</div>{% endif %}
+    {% if submission.is_marked and submission.feedback %}
+    <div class="app-reply"><strong>Feedback from your teacher</strong><div class="app-text">{{ submission.feedback|urlize }}</div></div>
+    {% endif %}
+</section>
+{% endif %}
+
+{% if form %}
+<section class="app-card">
+    <h2 class="app-section-title">{% if submission %}Change your work{% else %}Hand in your work{% endif %}</h2>
+    <form method="post" enctype="multipart/form-data" class="app-form" data-once novalidate>
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}<p class="app-error" style="margin:0;">{{ error }}</p>{% endfor %}
+        {% include "partials/field.html" with field=form.link label="Link to your project" help="For example your GitHub repository. Make sure it is public." %}
+        {% include "partials/field.html" with field=form.file label="Or upload a file" help="Zip, PDF, image or code file, up to 10 MB." %}
+        {% include "partials/field.html" with field=form.note label="Note for your teacher" show_optional=True %}
+        <div><button type="submit" class="mc-btn mc-btn-primary">{% if submission %}Save changes{% else %}Hand in{% endif %}</button></div>
+    </form>
+</section>
+{% endif %}
+{% endblock content %}

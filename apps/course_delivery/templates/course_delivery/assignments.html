@@ -1,0 +1,24 @@
+{% extends "dashboard/core_base.html" %}
+
+{% block title %}Assignments{% endblock title %}
+
+{% block content %}
+{% include "course_delivery/_course_header.html" with title="Assignments" %}
+
+{% for title, items in sections %}
+{% if items %}
+<section class="app-card">
+    <h2 class="app-section-title">{{ title }}</h2>
+    {% for item in items %}{% include "course_delivery/_assignment_row.html" %}{% endfor %}
+</section>
+{% endif %}
+{% endfor %}
+
+{% if not has_assignments %}
+<div class="app-card app-empty">
+    <i class="fas fa-laptop-code" aria-hidden="true"></i>
+    <h2>No assignments yet</h2>
+    <p>When your teacher adds one, you can hand in your work here.</p>
+</div>
+{% endif %}
+{% endblock content %}

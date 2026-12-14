@@ -1,0 +1,14 @@
+{% extends "dashboard/core_base.html" %}
+
+{% block title %}Tests{% endblock title %}
+
+{% block content %}
+{% include "course_delivery/_course_header.html" with title="Tests" %}
+
+<div class="app-card app-empty">
+    <i class="fas fa-list-check" aria-hidden="true"></i>
+    <h2>Tests are coming soon</h2>
+    <p>You will be able to check what you have learned here. Until then, practise with your assignments.</p>
+    <a href="{% url 'dashboard:course_delivery:assignments' %}" class="mc-btn mc-btn-ghost">Go to assignments</a>
+</div>
+{% endblock content %}

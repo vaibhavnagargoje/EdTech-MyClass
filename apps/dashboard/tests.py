@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.course_delivery.models import CourseResource, CourseSession, StudentDeliverable
+from apps.course_delivery.models import Announcement, CourseResource, CourseSession, StudentDeliverable
 from Edtech.test_helpers import give_access, make_bundle, make_course, make_user
 
 
@@ -51,10 +51,33 @@ class DashboardTests(TestCase):
         )
 
         page = self.client.get(self.url)
-        for text in ('Live now', 'Running class', 'Next class', 'Old class', 'First notes', 'Your report', 'access until'):
+        for text in ('Live now', 'Running class', 'Next class', 'Your report', 'Access until'):
             self.assertContains(page, text)
-        self.assertNotContains(page, 'Lost class')
         self.assertNotContains(page, 'Private report')
+
+        classes = self.client.get(reverse('dashboard:course_delivery:classes'))
+        for text in ('Running class', 'Next class', 'Old class'):
+            self.assertContains(classes, text)
+        self.assertNotContains(classes, 'Lost class')
+        self.assertContains(self.client.get(reverse('dashboard:course_delivery:materials')), 'First notes')
+
+    def test_next_class_is_on_top_when_nothing_is_live(self):
+        give_access(self.user, self.course)
+        self.add_class('Next class', 60)
+        self.add_class('Later class', 600)
+        page = self.client.get(self.url)
+        self.assertNotContains(page, 'Live now')
+        self.assertNotContains(page, 'Join class')
+        self.assertContains(page, '>Upcoming</span>', count=2)
+        self.assertEqual([s.title for s in page.context['first_classes']], ['Next class'])
+        self.assertEqual([s.title for s in page.context['upcoming']], ['Later class'])
+
+        self.add_class('Running class', -10)
+        page = self.client.get(self.url)
+        self.assertContains(page, 'is-red">Live now</span>', count=1)
+        self.assertContains(page, 'Join class')
+        self.assertEqual([s.title for s in page.context['first_classes']], ['Running class'])
+        self.assertEqual([s.title for s in page.context['upcoming']], ['Next class', 'Later class'])
 
     def test_switch_between_courses(self):
         second = make_course('django')
@@ -77,6 +100,36 @@ class DashboardTests(TestCase):
                 self.add_class('Next class', 60)
                 CourseSession.objects.update(product=course)
                 self.assertEqual(self.client.get(self.url).context['course'], course)
+
+    def test_chosen_course_is_remembered(self):
+        second = make_course('django')
+        give_access(self.user, self.course)
+        give_access(self.user, second)
+        for course in (self.course, second):
+            with self.subTest(course=course.slug):
+                self.client.get(self.url, {'course': course.id})
+                for name in ('dashboard:dashboard', 'dashboard:course_delivery:classes'):
+                    self.assertEqual(self.client.get(reverse(name)).context['course'], course)
+
+        # Access to the remembered course ends: the other one is shown.
+        self.user.subscriptions.filter(product=second).update(expiry_date=timezone.now())
+        self.assertEqual(self.client.get(self.url).context['course'], self.course)
+
+    def test_announcements(self):
+        now = timezone.now()
+        other = make_course('django')
+        give_access(self.user, self.course)
+        Announcement.objects.create(title='For everyone')
+        Announcement.objects.create(title='For my course', product=self.course, expires_at=now + timedelta(days=1))
+        Announcement.objects.create(title='For another course', product=other)
+        Announcement.objects.create(title='Too old', expires_at=now - timedelta(minutes=1))
+        Announcement.objects.create(title='Switched off', is_active=False)
+
+        page = self.client.get(self.url)
+        self.assertContains(page, 'For everyone')
+        self.assertContains(page, 'For my course')
+        for text in ('For another course', 'Too old', 'Switched off'):
+            self.assertNotContains(page, text)
 
     def test_ended_course_is_hidden(self):
         give_access(self.user, self.course)

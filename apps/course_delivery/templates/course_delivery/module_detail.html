@@ -1,0 +1,51 @@
+{% extends "dashboard/core_base.html" %}
+
+{% block title %}{{ group.title }}{% endblock title %}
+
+{% block content %}
+<a href="{% url 'dashboard:dashboard' %}?course={{ course.id }}" class="app-link app-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ course.name }}</a>
+
+<div class="app-header">
+    <div>
+        <h1 class="app-title">{{ group.title }}</h1>
+        {% if group.description %}<p class="app-subtitle">{{ group.description }}</p>{% endif %}
+    </div>
+    {% if group.percent is not None %}
+    <div class="app-header-progress">
+        <span>{{ group.percent }}% complete</span>
+        {% include "course_delivery/_progress.html" with percent=group.percent %}
+    </div>
+    {% endif %}
+</div>
+
+{% if group.is_empty %}
+<div class="app-card app-empty">
+    <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+    <h2>Nothing here yet</h2>
+    <p>Your teacher has not added lessons to this module yet.</p>
+</div>
+{% endif %}
+
+{% if group.sessions %}
+<section class="app-section">
+    <h2 class="app-section-title">Classes</h2>
+    <div class="app-lesson-grid">
+        {% for session in group.sessions %}{% include "course_delivery/_class_card.html" with hide_module=True %}{% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if group.resources %}
+<section class="app-card">
+    <h2 class="app-section-title">Study material</h2>
+    {% for item in group.resources %}{% include "course_delivery/_material_row.html" %}{% endfor %}
+</section>
+{% endif %}
+
+{% if group.assignments %}
+<section class="app-card">
+    <h2 class="app-section-title">Assignments</h2>
+    {% for item in group.assignments %}{% include "course_delivery/_assignment_row.html" with hide_module=True %}{% endfor %}
+</section>
+{% endif %}
+{% endblock content %}
