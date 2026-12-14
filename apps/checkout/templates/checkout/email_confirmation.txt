@@ -7,6 +7,7 @@ Order ID: {{ order.order_id }}
 Amount paid: ₹{{ order.final_price|floatformat:"-2" }}
 
 Start learning: {{ course_url }}
+Download invoice: {{ invoice_url }}
 
 {{ site_name }} by {{ site_owner }}
 {% endautoescape %}

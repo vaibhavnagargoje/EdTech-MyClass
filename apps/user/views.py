@@ -252,7 +252,7 @@ def my_purchases(request):
         Order.objects.filter(user=request.user)
         .exclude(status='failed')
         .select_related('product', 'bundled_plan')
-        .prefetch_related('subscriptions')
+        .prefetch_related('subscriptions__product')
     )
 
     manager = SubscriptionManager(request.user)
@@ -267,6 +267,9 @@ def my_purchases(request):
             if key in waiting_items or not manager.can_purchase(item)[0]:
                 continue
             waiting_items.add(key)
+        order.can_buy_again = bool(
+            item and order.has_invoice and not order.access and manager.can_purchase(item)[0]
+        )
         visible_orders.append(order)
 
     return render(request, 'user/my_purchases.html', {'orders': visible_orders})

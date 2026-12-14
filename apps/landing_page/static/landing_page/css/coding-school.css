@@ -10,6 +10,7 @@
   --code-mint-pale: #ecfdf5;
   --code-line: #d9e3f0;
   --code-canvas: #f8fbff;
+  --code-font: Consolas, "Courier New", monospace;
 }
 
 .code-page {
@@ -368,6 +369,7 @@
 
 .code-form-panel { max-width: 780px; margin: 0 auto; padding: 2rem; border: 1px solid var(--code-line); border-radius: 0.55rem; background: #ffffff; }
 .code-form-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+.code-form-grid > * { min-width: 0; }
 .code-form-panel .errorlist { margin: 0.35rem 0 0; padding: 0; color: #b91c1c; font-size: 0.8rem; list-style: none; }
 .code-form-panel input:not([type="file"]),
 .code-form-panel select,
@@ -376,7 +378,7 @@
   padding: 0.75rem 0.9rem;
   border: 1px solid #b9c8dc;
   border-radius: 0.45rem;
-  background: #ffffff;
+  background-color: #ffffff;
   color: var(--code-ink);
   font-family: var(--mc-font);
   font-size: 0.93rem;
@@ -385,11 +387,12 @@
 .code-form-panel input:focus,
 .code-form-panel select:focus,
 .code-form-panel textarea:focus { border-color: var(--code-blue); box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12); }
+.code-form-panel select { padding-right: 2.5rem; }
 .code-form-panel textarea { min-height: 7.5rem; resize: vertical; }
-.code-form-panel input[type="file"] { color: var(--code-muted); font-size: 0.84rem; }
+.code-form-panel input[type="file"] { max-width: 100%; color: var(--code-muted); font-size: 0.84rem; }
 
 .code-contact { padding: 5.5rem 0; background: #ffffff; }
-.code-contact-grid { display: grid; grid-template-columns: 1fr; gap: 2.5rem; align-items: start; }
+.code-contact-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 .code-contact-copy { max-width: 560px; }
 .code-contact-copy .code-section-title { margin-bottom: 1rem; }
 .code-contact-copy > p { margin: 0; color: var(--code-muted); font-size: 1rem; line-height: 1.75; }
@@ -407,6 +410,11 @@
 .code-form-message.is-success { border-color: #86efac; background: #ecfdf5; color: #047857; }
 .code-form-message.is-error { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }
 
+.code-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; text-align: center; }
+.code-stat { padding: 1.25rem 0.5rem; border: 1px solid var(--code-line); border-radius: var(--mc-radius); background: #ffffff; }
+.code-stat strong { display: block; font-size: 2rem; font-weight: 800; line-height: 1.2; }
+.code-stat span { display: block; margin-top: 0.5rem; color: var(--mc-slate-500); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+
 .code-legal { max-width: 840px; margin: 0 auto; padding: 8.5rem 0 5rem; }
 .code-legal-header { padding-bottom: 2rem; border-bottom: 1px solid var(--code-line); }
 .code-legal h1 { margin: 0.85rem 0 0.6rem; font-size: 2.6rem; font-weight: 800; }
@@ -421,6 +429,7 @@
   .code-form-grid.two-col { grid-template-columns: repeat(2, 1fr); }
   .code-path-grid { grid-template-columns: repeat(2, 1fr); }
   .code-principle-grid { grid-template-columns: repeat(3, 1fr); }
+  .code-course-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (min-width: 768px) {
@@ -429,6 +438,10 @@
   .code-learning-step { min-height: 200px; padding: 1.75rem 1.5rem; border-right: 1px solid rgba(255, 255, 255, 0.22); border-bottom: 0; }
   .code-learning-step:last-child { border-right: 0; }
   .code-cta-inner { grid-template-columns: minmax(0, 1fr) auto; }
+  .code-stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+  .code-stat { padding: 2rem 1rem; }
+  .code-stat strong { font-size: 2.5rem; }
+  .code-stat span { font-size: 0.875rem; }
 }
 
 @media (min-width: 1024px) {
@@ -446,4 +459,13 @@
   .code-section { padding: 4rem 0; }
   .code-section-title, .code-cta h2 { font-size: 1.9rem; }
   .code-window { box-shadow: 8px 8px 0 #d7e7ff; }
+  .code-window pre { font-size: 0.75rem; }
+  .code-form-panel { padding: 1.25rem; }
+  /* Phones zoom into a field with smaller text, and then the page no longer fits. */
+  .code-form-panel input:not([type="file"]), .code-form-panel select, .code-form-panel textarea { font-size: 1rem; }
+}
+
+@media (max-width: 479px) {
+  .code-actions { width: 100%; }
+  .code-actions .mc-btn { width: 100%; padding-left: 1rem; padding-right: 1rem; }
 }

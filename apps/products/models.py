@@ -321,6 +321,11 @@ class Order(models.Model):
         """The bundle or the single course this order is for."""
         return self.bundled_plan or self.product
 
+    @property
+    def has_invoice(self):
+        """Only a paid order has an invoice. It stays available after a refund."""
+        return self.status in ('completed', 'refunded')
+
     def mark_completed(self, payment_id='', signature=''):
         """
         Record a successful payment and give the buyer access.

@@ -111,7 +111,7 @@
                     <div class="code-course-body">
                         <span class="code-course-label">{{ plan.get_plan_type_display }} learning plan</span>
                         <h3><a href="{% url 'course_detail' type='bundle' slug=plan.slug %}" class="code-course-link">{{ plan.name }}</a></h3>
-                        <p>{{ plan.short_description|default:plan.description|truncatechars:125 }}</p>
+                        <p>{{ plan.short_description|default:plan.description|default:""|truncatechars:125 }}</p>
                         <div class="code-course-meta">
                             <span><i class="fas fa-clock"></i> {{ plan.validity_days }} days access</span>
                             <span><i class="fas fa-layer-group"></i> Curated bundle</span>
@@ -138,7 +138,7 @@
                     <div class="code-course-body">
                         <span class="code-course-label">{{ product.category.name|default:"Coding course" }}</span>
                         <h3><a href="{% url 'course_detail' type='product' slug=product.slug %}" class="code-course-link">{{ product.name }}</a></h3>
-                        <p>{{ product.short_description|default:product.description|truncatechars:125 }}</p>
+                        <p>{{ product.short_description|default:product.description|default:""|truncatechars:125 }}</p>
                         <div class="code-course-meta">
                             <span><i class="fas fa-clock"></i> {{ product.validity_days }} days access</span>
                             <span><i class="fas fa-laptop-code"></i> Project practice</span>

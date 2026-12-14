@@ -301,6 +301,11 @@ class ScheduleTests(TestCase):
         self.assertNotContains(page, 'Week before')
         self.assertContains(page, 'This week')
 
+    def test_week_without_classes(self):
+        self.assertContains(self.client.get(self.url), 'No classes this week')
+        add_class(self.course, 'Python class', hours=0)
+        self.assertNotContains(self.client.get(self.url), 'No classes this week')
+
     def test_bad_dates_show_this_week(self):
         for week in ('', 'abc', '2026-02-31', '0001-01-01', '9999-12-31'):
             with self.subTest(week=week):

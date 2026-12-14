@@ -50,6 +50,7 @@
         color: var(--mc-dark);
         margin: 0 0 0.75rem;
         line-height: 1.4;
+        overflow-wrap: anywhere;
     }
     .blog-card-excerpt {
         color: var(--code-muted);
@@ -110,10 +111,10 @@
                         <p class="blog-card-excerpt">{{ post.excerpt|default:post.content|truncatechars:120 }}</p>
                         
                         <div class="blog-meta">
-                            <div style="width: 2rem; height: 2rem; border-radius: 50%; background: var(--mc-slate-200); color: var(--mc-slate-700); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem;">
+                            <div style="width: 2rem; height: 2rem; flex-shrink: 0; border-radius: 50%; background: var(--mc-slate-200); color: var(--mc-slate-700); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem;">
                                 {{ post.author.username|slice:":1"|upper }}
                             </div>
-                            <div>
+                            <div style="min-width: 0; overflow-wrap: anywhere;">
                                 <span style="font-weight: 600; color: var(--mc-slate-700); display: block;">{{ post.author.get_full_name|default:post.author.username }}</span>
                                 <time datetime="{{ post.created_at|date:'Y-m-d' }}" style="font-size: 0.75rem;">{{ post.created_at|date:"d M Y" }}</time>
                             </div>

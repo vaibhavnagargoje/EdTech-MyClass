@@ -6,8 +6,8 @@
 <div class="app-header"><h1 class="app-title">My Purchases</h1></div>
 
 {% if orders %}
-<div class="app-card">
-    {% for order in orders %}
+{% for order in orders %}
+<div class="app-card app-order">
     <div class="app-row">
         {% if order.item.thumbnail %}
         <img src="{{ order.item.thumbnail.url }}" alt="" class="app-thumb">
@@ -16,22 +16,58 @@
         {% endif %}
         <div class="app-row-text">
             <strong>{{ order.item.name|default:"Course" }}</strong>
-            <span class="app-muted">₹{{ order.final_price|floatformat:"-2" }} &middot; {{ order.created_at|date:"j M Y" }} &middot; {{ order.order_id }}</span>
+            <span class="app-muted">₹{{ order.final_price|floatformat:"-2" }} &middot; {{ order.created_at|date:"j M Y" }}</span>
         </div>
         {% if order.access %}
-            <span class="app-badge is-green">Active until {{ order.access.expiry_date|date:"j M Y" }}</span>
-            <a href="{% url 'dashboard:dashboard' %}?course={{ order.access.product_id }}" class="mc-btn mc-btn-secondary mc-btn-sm">Open course</a>
+        <span class="app-badge is-green">Active until {{ order.access.expiry_date|date:"j M Y" }}</span>
         {% elif order.status == 'completed' %}
-            <span class="app-badge">Access ended</span>
+        <span class="app-badge">Access ended</span>
         {% elif order.status == 'pending' or order.status == 'processing' %}
-            <span class="app-badge is-amber">Not paid</span>
-            <a href="{% url 'checkout:checkout_view' type=order.item.kind slug=order.item.slug %}" class="mc-btn mc-btn-primary mc-btn-sm">Complete payment</a>
+        <span class="app-badge is-amber">Not paid</span>
         {% else %}
-            <span class="app-badge">{{ order.get_status_display }}</span>
+        <span class="app-badge">{{ order.get_status_display }}</span>
         {% endif %}
     </div>
-    {% endfor %}
+
+    <div class="app-buttons">
+        {% if order.access %}
+        <a href="{% url 'dashboard:dashboard' %}?course={{ order.access.product_id }}" class="mc-btn mc-btn-secondary mc-btn-sm is-main">Open course</a>
+        {% elif order.can_buy_again %}
+        <a href="{% url 'checkout:checkout_view' type=order.item.kind slug=order.item.slug %}" class="mc-btn mc-btn-primary mc-btn-sm is-main">Buy again</a>
+        {% elif order.item and not order.has_invoice and order.status != 'cancelled' %}
+        <a href="{% url 'checkout:checkout_view' type=order.item.kind slug=order.item.slug %}" class="mc-btn mc-btn-primary mc-btn-sm is-main">Complete payment</a>
+        {% endif %}
+        {% if order.has_invoice %}
+        <a href="{% url 'checkout:invoice' order.order_id %}" class="mc-btn mc-btn-ghost mc-btn-sm"><i class="fas fa-file-arrow-down" aria-hidden="true"></i> Download invoice</a>
+        {% endif %}
+        <a href="{% url 'landing_page:contact' %}?order={{ order.order_id }}" class="mc-btn mc-btn-ghost mc-btn-sm"><i class="fas fa-circle-question" aria-hidden="true"></i> Get help</a>
+    </div>
+
+    <details class="app-details">
+        <summary>Order details</summary>
+        <div class="app-sum"><span>Order ID</span><span>{{ order.order_id }}</span></div>
+        {% if order.payment_completed_at %}
+        <div class="app-sum"><span>Paid on</span><span>{{ order.payment_completed_at|date:"j M Y, g:i A" }}</span></div>
+        {% endif %}
+        {% if order.razorpay_payment_id %}
+        <div class="app-sum"><span>Payment ID</span><span>{{ order.razorpay_payment_id }}</span></div>
+        {% endif %}
+        <div class="app-sum"><span>Price</span><span>₹{{ order.original_price|floatformat:"-2" }}</span></div>
+        {% if order.discount_amount %}
+        <div class="app-sum"><span>{% if order.coupon_code %}Coupon {{ order.coupon_code }}{% else %}Discount{% endif %}</span><span>-₹{{ order.discount_amount|floatformat:"-2" }}</span></div>
+        {% endif %}
+        {% if order.tax_amount %}
+        <div class="app-sum"><span>Tax</span><span>₹{{ order.tax_amount|floatformat:"-2" }}</span></div>
+        {% endif %}
+        <div class="app-sum is-total"><span>{% if order.has_invoice %}Total paid{% else %}Total{% endif %}</span><span>₹{{ order.final_price|floatformat:"-2" }}</span></div>
+        {% if order.access or order.status == 'completed' %}
+        {% for access in order.subscriptions.all %}
+        <div class="app-sum"><span>{% if order.bundled_plan %}{{ access.product.name }}{% else %}Access{% endif %}</span><span>{{ access.start_date|date:"j M Y" }} to {{ access.expiry_date|date:"j M Y" }}</span></div>
+        {% endfor %}
+        {% endif %}
+    </details>
 </div>
+{% endfor %}
 {% else %}
 <div class="app-card app-empty">
     <i class="fas fa-bag-shopping" aria-hidden="true"></i>

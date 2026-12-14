@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
 
-from apps.products.models import Order
+from apps.products.models import MyProducts, Order
 from Edtech.test_helpers import PASSWORD, give_access, make_course, make_user
 
 from .models import OTPVerification, PasswordResetToken, Profile
@@ -259,7 +259,28 @@ class PurchasesPageTests(TestCase):
     def test_ended_access(self):
         give_access(self.user, self.course)
         self.user.subscriptions.update(expiry_date=timezone.now() - timedelta(days=1))
-        self.assertContains(self.client.get(self.url), 'Access ended')
+        page = self.client.get(self.url)
+        self.assertContains(page, 'Access ended')
+        self.assertContains(page, 'Buy again')
+        self.assertContains(page, reverse('checkout:checkout_view', args=['product', 'python']))
+
+    def test_hidden_course_cannot_be_bought_again(self):
+        give_access(self.user, self.course)
+        self.user.subscriptions.update(expiry_date=timezone.now() - timedelta(days=1))
+        MyProducts.objects.update(is_active=False)
+        self.assertNotContains(self.client.get(self.url), 'Buy again')
+
+    def test_options_of_a_paid_order(self):
+        order = give_access(self.user, self.course)
+        page = self.client.get(self.url)
+        self.assertContains(page, reverse('checkout:invoice', args=[order.order_id]))
+        self.assertContains(page, f'{reverse("landing_page:contact")}?order={order.order_id}')
+        self.assertContains(page, 'pay_test')
+        self.assertNotContains(page, 'Buy again')
+
+    def test_unpaid_order_has_no_invoice(self):
+        Order.objects.create(user=self.user, product=self.course, original_price=1000, final_price=1000)
+        self.assertNotContains(self.client.get(self.url), 'Download invoice')
 
     def test_unpaid_order_can_be_completed_and_is_listed_once(self):
         for _ in range(2):

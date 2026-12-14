@@ -411,6 +411,7 @@ body {
   border-radius: var(--mc-radius-sm);
   transition: all 0.2s;
   position: relative;
+  white-space: nowrap;
 }
 .mc-nav-link:hover {
   color: var(--mc-blue);
@@ -418,6 +419,12 @@ body {
 }
 .mc-nav-link.active {
   color: var(--mc-blue);
+}
+
+/* Tablets: the full menu must fit beside the buttons. */
+@media (max-width: 1023px) {
+  .mc-nav-inner { gap: 1rem; }
+  .mc-nav-link { padding: 0.375rem 0.5rem; }
 }
 
 /* ── Mobile Menu ────────────────────────────────────────────── */
@@ -809,11 +816,13 @@ body {
 }
 .mc-footer-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 2.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 1.5rem;
 }
+.mc-footer-grid > :first-child { grid-column: 1 / -1; }
 @media (min-width: 768px) {
-  .mc-footer-grid { grid-template-columns: 2fr 1fr 1fr; }
+  .mc-footer-grid { grid-template-columns: 2fr 1fr 1fr; gap: 2.5rem; }
+  .mc-footer-grid > :first-child { grid-column: auto; }
 }
 
 /* ── Counter Animation ──────────────────────────────────────── */

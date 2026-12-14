@@ -43,6 +43,8 @@ DOMAIN_NAME = os.getenv('DOMAIN_NAME', 'learn.darkbasalt.com')
 SITE_URL = os.getenv('SITE_URL', f'https://{DOMAIN_NAME}')
 # Leave empty to show only the contact form instead of an email address.
 SUPPORT_EMAIL = os.getenv('SUPPORT_EMAIL', '')
+# Printed on invoices under the owner's name. Leave empty to print no address.
+BUSINESS_ADDRESS = os.getenv('BUSINESS_ADDRESS', '')
 
 ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', f'{DOMAIN_NAME},localhost,127.0.0.1')
 if DEBUG:

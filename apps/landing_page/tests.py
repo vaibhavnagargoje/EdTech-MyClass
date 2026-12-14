@@ -29,6 +29,16 @@ class PageNameTests(TestCase):
                 self.assertEqual(page.status_code, 200)
                 self.assert_no_old_name(page)
 
+    def test_course_without_description(self):
+        course = make_course(is_featured=True)
+        course.short_description, course.description = '', None
+        course.save()
+        for name in ('index', 'batches_and_explore'):
+            with self.subTest(page=name):
+                page = self.client.get(reverse(f'landing_page:{name}'))
+                self.assertContains(page, course.name)
+                self.assertNotContains(page, '>None<')
+
     def test_pages_after_sign_in(self):
         user = make_user()
         give_access(user, make_course())
@@ -61,6 +71,20 @@ class PublicPagesTests(TestCase):
             'full_name': 'Asha', 'email': 'asha@example.com', 'inquiry_type': 'GENERAL', 'message': 'Hello',
         })
         self.assertEqual(ContactSubmission.objects.get().message, 'Hello')
+
+    def test_help_with_an_order_fills_in_the_form(self):
+        user = make_user()
+        order = give_access(user, make_course())
+        url = f'{reverse("landing_page:contact")}?order={order.order_id}'
+        self.assertNotContains(self.client.get(url), order.order_id)
+
+        self.client.force_login(make_user('other@example.com'))
+        self.assertNotContains(self.client.get(url), order.order_id)
+
+        self.client.force_login(user)
+        page = self.client.get(url)
+        self.assertContains(page, f'Order ID: {order.order_id}')
+        self.assertContains(page, 'value="asha@example.com"')
 
     def test_icons_exist(self):
         for name in ('favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'):

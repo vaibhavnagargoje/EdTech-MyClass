@@ -1,12 +1,15 @@
 from datetime import timedelta
 from unittest.mock import patch
 
+from django.contrib.auth.models import User
 from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.checkout.invoice import InvoicePDF, make_invoice
 from apps.products.models import Coupon, CouponUsage, Order, UserSubscription
+from apps.user.models import Profile
 from Edtech.test_helpers import give_access, make_bundle, make_coupon, make_course, make_user
 
 
@@ -140,6 +143,13 @@ class PurchaseTests(CheckoutTestCase):
         page = self.client.get(reverse('checkout:order_complete', args=[order.order_id]))
         self.assertEqual(page.status_code, 404)
 
+    def test_receipt_email_links_to_the_invoice(self):
+        self.client.post(self.url)
+        self.pay()
+        link = reverse('checkout:invoice', args=[Order.objects.get().order_id])
+        self.assertIn(link, mail.outbox[0].body)
+        self.assertContains(self.client.get(reverse('checkout:order_complete', args=[Order.objects.get().order_id])), link)
+
     def test_unknown_or_hidden_course_is_not_found(self):
         make_course('hidden', is_active=False)
         for args in (['other', 'python'], ['product', 'nothing'], ['product', 'hidden']):
@@ -207,3 +217,79 @@ class CouponTests(CheckoutTestCase):
 
     def test_coupon_page_opened_directly(self):
         self.assertRedirects(self.client.get(reverse('checkout:apply_coupon')), reverse('dashboard:products:products'))
+
+
+class InvoiceTests(TestCase):
+    def setUp(self):
+        self.user = make_user()
+        self.course = make_course()
+        self.order = give_access(self.user, self.course)
+        self.client.force_login(self.user)
+
+    def get_invoice(self, order):
+        return self.client.get(reverse('checkout:invoice', args=[order.order_id]))
+
+    def get_text(self, order):
+        """Everything that is written on the invoice, as one string."""
+        written = []
+        write = InvoicePDF.write_text
+        with patch.object(InvoicePDF, 'write_text', lambda pdf, text, **style: (written.append(text), write(pdf, text, **style))):
+            make_invoice(order)
+        return ' | '.join(written)
+
+    def test_invoice_is_a_pdf_download(self):
+        page = self.get_invoice(self.order)
+        self.assertEqual(page['Content-Type'], 'application/pdf')
+        self.assertEqual(page['Content-Disposition'], f'attachment; filename="invoice-{self.order.order_id}.pdf"')
+        self.assertTrue(page.content.startswith(b'%PDF'))
+
+    def test_invoice_is_private(self):
+        self.client.force_login(make_user('other@example.com'))
+        self.assertEqual(self.get_invoice(self.order).status_code, 404)
+        self.client.logout()
+        self.assertRedirects(
+            self.get_invoice(self.order),
+            f'{reverse("user:login")}?next={reverse("checkout:invoice", args=[self.order.order_id])}',
+        )
+
+    def test_only_paid_orders_have_an_invoice(self):
+        for status in ('pending', 'processing', 'failed', 'cancelled'):
+            Order.objects.filter(pk=self.order.pk).update(status=status)
+            self.assertEqual(self.get_invoice(self.order).status_code, 404, status)
+
+    def test_what_is_written_on_the_invoice(self):
+        text = self.get_text(self.order)
+        for part in (self.order.order_id, 'pay_test', 'Asha', 'asha@example.com', 'Course python', 'Total paid | ₹1,000.00'):
+            self.assertIn(part, text)
+        for part in ('Coupon', 'Tax', 'REFUNDED'):
+            self.assertNotIn(part, text)
+
+    def test_bundle_with_coupon(self):
+        bundle = make_bundle(self.course, make_course('java'))
+        order = Order.objects.create(
+            user=self.user, bundled_plan=bundle, original_price=1500, discount_amount=150,
+            coupon_code='SAVE10', final_price=1350,
+        )
+        order.mark_completed()
+        text = self.get_text(order)
+        for part in ('Bundle full-plan', 'Course java:', 'Coupon SAVE10 | -₹150.00', 'Total paid | ₹1,350.00'):
+            self.assertIn(part, text)
+        self.assertNotIn('Payment ID', text)
+
+    def test_refunded_order_keeps_its_invoice(self):
+        Order.objects.filter(pk=self.order.pk).update(status='refunded')
+        self.assertEqual(self.get_invoice(self.order).status_code, 200)
+        self.order.refresh_from_db()
+        text = self.get_text(self.order)
+        self.assertIn('REFUNDED', text)
+        self.assertNotIn('Access', text)
+
+    def test_unusual_details_do_not_break_the_invoice(self):
+        User.objects.filter(pk=self.user.pk).update(first_name='आशा 😀', email='a' * 90 + '@example.com')
+        Profile.objects.update_or_create(user=self.user, defaults={'address': 'x' * 500, 'city': 'Pune'})
+        Order.objects.filter(pk=self.order.pk).update(razorpay_payment_id='p' * 200)
+        self.assertEqual(self.get_invoice(self.order).status_code, 200)
+
+    @override_settings(BUSINESS_ADDRESS='Baner Road, Pune')
+    def test_business_address_is_printed_when_set(self):
+        self.assertIn('Baner Road, Pune', self.get_text(self.order))

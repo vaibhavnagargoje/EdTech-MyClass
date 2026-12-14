@@ -22,6 +22,26 @@
         font-size: 1.1rem;
         margin-bottom: 1rem;
     }
+    .review-form {
+        max-width: 650px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem;
+        background: #fff;
+        border: 1px solid var(--code-line);
+        border-radius: var(--mc-radius);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    }
+    .review-form input[type="file"] { max-width: 100%; }
+    .review-form-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    @media (min-width: 640px) {
+        .review-form { padding: 3rem 2.5rem; }
+        .review-form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    /* Phones zoom into a field with smaller text, and then the page no longer fits. */
+    @media (max-width: 767px) {
+        .testimonial-card { padding: 1.5rem; }
+        .review-form input:not([type="file"]), .review-form select, .review-form textarea { font-size: 1rem; }
+    }
 </style>
 {% endblock head %}
 
@@ -65,18 +85,18 @@
                             <i class="fas fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
                         {% endif %}
                     </div>
-                    <blockquote style="font-size: 0.95rem; line-height: 1.6; color: var(--mc-slate-700); margin: 0 0 1.5rem; font-style: italic;">
+                    <blockquote style="font-size: 0.95rem; line-height: 1.6; color: var(--mc-slate-700); margin: 0 0 1.5rem; font-style: italic; overflow-wrap: anywhere;">
                         &ldquo;{{ review.content }}&rdquo;
                     </blockquote>
                     <div style="display: flex; align-items: center; gap: 1rem;">
                         {% if review.student_image %}
-                            <img src="{{ review.student_image.url }}" alt="{{ review.student_name }}" style="width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover;">
+                            <img src="{{ review.student_image.url }}" alt="{{ review.student_name }}" style="width: 3rem; height: 3rem; flex-shrink: 0; border-radius: 50%; object-fit: cover;">
                         {% else %}
-                            <div style="width: 3rem; height: 3rem; border-radius: 50%; background: var(--mc-blue-50); color: var(--mc-blue); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem;">
+                            <div style="width: 3rem; height: 3rem; flex-shrink: 0; border-radius: 50%; background: var(--mc-blue-50); color: var(--mc-blue); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem;">
                                 {{ review.student_name|slice:":1"|upper }}
                             </div>
                         {% endif %}
-                        <div>
+                        <div style="min-width: 0; overflow-wrap: anywhere;">
                             <h4 style="font-size: 1rem; font-weight: 700; color: var(--mc-dark); margin: 0;">{{ review.student_name }}</h4>
                             <span style="font-size: 0.8rem; color: var(--code-muted);">{{ review.student_title }}</span>
                         </div>
@@ -91,7 +111,7 @@
             </div>
 
             <!-- Submission Form Panel -->
-            <div style="max-width: 650px; margin: 0 auto; background: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 3rem 2.5rem; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);">
+            <div class="review-form">
                 <div style="text-align: center; margin-bottom: 2.5rem;">
                     <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--mc-dark);">Share Your Review</h2>
                     <p style="color: var(--code-muted); margin-top: 0.5rem;">Let other learners know how we helped you master coding and deployment.</p>
@@ -100,7 +120,7 @@
                 <form method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1.5rem;">
                     {% csrf_token %}
                     
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="review-form-row">
                         <div>
                             <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--mc-slate-700); margin-bottom: 0.5rem;">Full Name</label>
                             {{ form.student_name }}

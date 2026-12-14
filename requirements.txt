@@ -10,6 +10,8 @@ cookiecutter==2.6.0
 django-browser-reload==1.18.0
 django-tailwind==4.2.0
 Django==5.2.5
+fonttools==4.69.1
+fpdf2==2.9.0
 gunicorn>=23,<24; sys_platform != "win32"
 idna==3.10
 Jinja2==3.1.6

@@ -7,6 +7,9 @@
     <i class="fas fa-circle-check" style="color:#16a34a;" aria-hidden="true"></i>
     <h2>{% if order.final_price > 0 %}Payment successful{% else %}You are enrolled{% endif %}</h2>
     <p>You now have access to <strong>{{ order.item }}</strong>.<br>Order ID: {{ order.order_id }}</p>
-    <a href="{{ course_url }}" class="mc-btn mc-btn-primary">Start learning</a>
+    <div class="app-buttons is-centered">
+        <a href="{{ course_url }}" class="mc-btn mc-btn-primary">Start learning</a>
+        <a href="{% url 'checkout:invoice' order.order_id %}" class="mc-btn mc-btn-ghost"><i class="fas fa-file-arrow-down" aria-hidden="true"></i> Download invoice</a>
+    </div>
 </div>
 {% endblock %}

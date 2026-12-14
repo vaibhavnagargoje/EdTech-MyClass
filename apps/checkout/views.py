@@ -5,6 +5,7 @@ import razorpay
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
@@ -13,6 +14,7 @@ from apps.products.models import Coupon, Order
 from apps.products.utils import SubscriptionManager, get_item_or_404
 
 from .emails import send_order_confirmation
+from .invoice import make_invoice
 
 logger = logging.getLogger(__name__)
 
@@ -179,6 +181,20 @@ def order_complete(request, order_id):
     if first_access and first_access.product_id:
         course_url += f'?course={first_access.product_id}'
     return render(request, 'checkout/success.html', {'order': order, 'course_url': course_url})
+
+
+@login_required
+def download_invoice(request, order_id):
+    """The invoice as a PDF file. Only the buyer can open it, and only after paying."""
+    order = get_object_or_404(
+        Order.objects.select_related('user__profile', 'product', 'bundled_plan'),
+        order_id=order_id, user=request.user,
+    )
+    if not order.has_invoice:
+        raise Http404('This order is not paid')
+    return HttpResponse(make_invoice(order), content_type='application/pdf', headers={
+        'Content-Disposition': f'attachment; filename="invoice-{order.order_id}.pdf"',
+    })
 
 
 @login_required

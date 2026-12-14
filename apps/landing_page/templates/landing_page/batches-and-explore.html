@@ -34,6 +34,10 @@
   color: var(--mc-slate-500);
   transition: all 0.2s ease;
 }
+@media (max-width: 479px) {
+  .mc-tabs { display: flex; width: 100%; }
+  .mc-tab { flex: 1; padding: 0.75rem 0.5rem; }
+}
 .mc-tab.active {
   background: #fff;
   color: var(--mc-blue);
@@ -55,7 +59,7 @@
 
     <div data-tab-group="catalog">
         <!-- Tab Switcher -->
-        <div style="display:flex; justify-content:center; margin-top: 3.5rem; margin-bottom: 1rem;">
+        <div class="mc-container" style="display:flex; justify-content:center; margin-top: 3.5rem; margin-bottom: 1rem;">
             <div class="mc-tabs">
                 <button class="mc-tab active" data-tab="batches">Bundled Plans</button>
                 <button class="mc-tab" data-tab="explore">Explore Courses</button>
@@ -85,7 +89,7 @@
                         <div class="code-course-body" style="padding: 2rem 1.75rem;">
                             <span class="code-course-label" style="font-size: 0.75rem; font-weight: 700; color: var(--mc-blue); text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: 0.75rem;">{{ plan.get_plan_type_display }} learning plan{% if plan.is_popular %} - popular{% endif %}</span>
                             <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark); margin: 0 0 0.75rem;"><a href="{% url 'course_detail' type='bundle' slug=plan.slug %}" class="code-course-link">{{ plan.name }}</a></h3>
-                            <p style="color: var(--code-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem;">{{ plan.short_description|default:plan.description|truncatechars:140 }}</p>
+                            <p style="color: var(--code-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem;">{{ plan.short_description|default:plan.description|default:""|truncatechars:140 }}</p>
                             <div class="code-course-meta" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; border-top: 1px solid var(--code-line); padding-top: 1.25rem;">
                                 <span style="font-size: 0.85rem; color: var(--mc-slate-700); display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-layer-group" style="color: var(--mc-blue); width: 1.25rem;"></i> Curated course bundle</span>
                                 <span style="font-size: 0.85rem; color: var(--mc-slate-700); display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-clock" style="color: var(--mc-blue); width: 1.25rem;"></i> {{ plan.validity_days }} days access</span>
@@ -135,7 +139,7 @@
                         <div class="code-course-body" style="padding: 2rem 1.75rem;">
                             <span class="code-course-label" style="font-size: 0.75rem; font-weight: 700; color: var(--mc-orange); text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: 0.75rem;">{{ product.category.name|default:"Coding course" }}</span>
                             <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--mc-dark); margin: 0 0 0.75rem;"><a href="{% url 'course_detail' type='product' slug=product.slug %}" class="code-course-link">{{ product.name }}</a></h3>
-                            <p style="color: var(--code-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem;">{{ product.short_description|default:product.description|truncatechars:140 }}</p>
+                            <p style="color: var(--code-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem;">{{ product.short_description|default:product.description|default:""|truncatechars:140 }}</p>
                             <div class="code-course-meta" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; border-top: 1px solid var(--code-line); padding-top: 1.25rem;">
                                 <span style="font-size: 0.85rem; color: var(--mc-slate-700); display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-clock" style="color: var(--mc-orange); width: 1.25rem;"></i> {{ product.validity_days }} days access</span>
                                 <span style="font-size: 0.85rem; color: var(--mc-slate-700); display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-code" style="color: var(--mc-orange); width: 1.25rem;"></i> Hands-on learning</span>

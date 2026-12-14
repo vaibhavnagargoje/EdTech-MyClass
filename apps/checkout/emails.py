@@ -21,6 +21,7 @@ def send_order_confirmation(order):
         'order': order,
         'name': order.user.first_name or 'there',
         'course_url': settings.SITE_URL + reverse('dashboard:dashboard'),
+        'invoice_url': settings.SITE_URL + reverse('checkout:invoice', args=[order.order_id]),
         'site_name': settings.SITE_NAME,
         'site_owner': settings.SITE_OWNER,
     })

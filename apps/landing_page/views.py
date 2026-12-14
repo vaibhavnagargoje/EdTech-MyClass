@@ -61,8 +61,20 @@ def batches_and_explore(request):
     }
     return render(request, 'landing_page/batches-and-explore.html', context)
 
+def get_contact_initial(request):
+    """Fill in what we already know, for example for "Get help" on My Purchases."""
+    if not request.user.is_authenticated:
+        return {}
+    initial = {'full_name': request.user.get_full_name(), 'email': request.user.email}
+    order = request.user.orders.filter(order_id=request.GET.get('order', '')).first()
+    if order:
+        initial['inquiry_type'] = 'PRICING_ENROLL'
+        initial['message'] = f'Order ID: {order.order_id}\nCourse: {order.item}\n\n'
+    return initial
+
+
 def contact(request):
-    form = ContactForm(request.POST or None, request.FILES or None)
+    form = ContactForm(request.POST or None, request.FILES or None, initial=get_contact_initial(request))
     if request.method == 'POST':
         if form.is_valid():
             contact_submission = form.save(commit=False)

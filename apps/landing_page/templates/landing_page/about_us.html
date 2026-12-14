@@ -57,23 +57,11 @@
     <!-- Stats & Achievements (Solid Background, No Gradients) -->
     <section class="code-section" style="padding: 5rem 0; background-color: var(--mc-slate-50); border-bottom: 1px solid var(--code-line);">
         <div class="mc-container">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2.5rem; text-align: center;">
-                <div style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2rem;">
-                    <p style="font-size: 2.5rem; font-weight: 800; color: var(--mc-blue); margin: 0;">50K+</p>
-                    <p style="color: var(--mc-slate-500); font-weight: 600; font-size: 0.875rem; margin-top: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Students Served</p>
-                </div>
-                <div style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2rem;">
-                    <p style="font-size: 2.5rem; font-weight: 800; color: var(--mc-orange); margin: 0;">120+</p>
-                    <p style="color: var(--mc-slate-500); font-weight: 600; font-size: 0.875rem; margin-top: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Instructors & Staff</p>
-                </div>
-                <div style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2rem;">
-                    <p style="font-size: 2.5rem; font-weight: 800; color: var(--mc-blue-dark); margin: 0;">4.8/5</p>
-                    <p style="color: var(--mc-slate-500); font-weight: 600; font-size: 0.875rem; margin-top: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Glassdoor Score</p>
-                </div>
-                <div style="background-color: #fff; border: 1px solid var(--code-line); border-radius: var(--mc-radius); padding: 2rem;">
-                    <p style="font-size: 2.5rem; font-weight: 800; color: var(--mc-emerald); margin: 0;">95%+</p>
-                    <p style="color: var(--mc-slate-500); font-weight: 600; font-size: 0.875rem; margin-top: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Satisfaction Rate</p>
-                </div>
+            <div class="code-stat-grid">
+                <div class="code-stat"><strong style="color: var(--mc-blue);">50K+</strong><span>Students Served</span></div>
+                <div class="code-stat"><strong style="color: var(--mc-orange);">120+</strong><span>Instructors &amp; Staff</span></div>
+                <div class="code-stat"><strong style="color: var(--mc-blue-dark);">4.8/5</strong><span>Glassdoor Score</span></div>
+                <div class="code-stat"><strong style="color: var(--mc-emerald);">95%+</strong><span>Satisfaction Rate</span></div>
             </div>
         </div>
     </section>
@@ -84,7 +72,7 @@
             <div class="code-cta-inner" style="background-color: var(--mc-dark-2); border: 1px solid var(--mc-slate-700); border-radius: var(--mc-radius-lg); padding: 3rem 2.5rem; display: flex; flex-direction: column; gap: 1.5rem; align-items: center; text-align: center;">
                 <h2 style="color: #fff; font-size: 1.75rem; font-weight: 800; margin: 0;">Ready to start learning with us?</h2>
                 <p style="color: var(--mc-slate-400); max-width: 600px; margin: 0; font-size: 1rem; line-height: 1.6;">Explore our cohorts, live learning schedules, and find a path that fits your current goals.</p>
-                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <div class="code-actions" style="justify-content: center; margin-top: 0;">
                     <a href="{% url 'landing_page:batches_and_explore' %}" class="mc-btn mc-btn-primary mc-btn-lg" style="background-color: var(--mc-blue); color: #fff; border: none; font-weight: 700; transition: background-color 0.2s;"><i class="fas fa-book-open" style="margin-right: 0.5rem;"></i> Browse courses</a>
                     <a href="{% url 'landing_page:contact' %}" class="mc-btn mc-btn-secondary mc-btn-lg" style="background-color: transparent; border: 1px solid var(--mc-slate-400); color: #fff; font-weight: 700; transition: border-color 0.2s;"><i class="fas fa-message" style="margin-right: 0.5rem;"></i> Contact us</a>
                 </div>

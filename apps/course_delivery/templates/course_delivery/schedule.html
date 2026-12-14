@@ -7,30 +7,38 @@
 <div class="app-header">
     <div>
         <h1 class="app-title">Weekly Schedule</h1>
-        <p class="app-subtitle">{{ days.0.date|date:"j M" }} to {{ days.6.date|date:"j M Y" }}, all your courses</p>
+        <p class="app-subtitle">Classes from all your courses</p>
     </div>
     <nav class="app-week-nav" aria-label="Choose a week">
-        <a href="?week={{ previous_week|date:'Y-m-d' }}" class="mc-btn mc-btn-ghost mc-btn-sm" aria-label="Previous week"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
-        {% if not is_this_week %}<a href="{% url 'dashboard:course_delivery:schedule' %}" class="mc-btn mc-btn-ghost mc-btn-sm">This week</a>{% endif %}
-        <a href="?week={{ next_week|date:'Y-m-d' }}" class="mc-btn mc-btn-ghost mc-btn-sm" aria-label="Next week"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+        {% if not is_this_week %}<a href="{% url 'dashboard:course_delivery:schedule' %}" class="app-link">This week</a>{% endif %}
+        <div class="app-week-switch">
+            <a href="?week={{ previous_week|date:'Y-m-d' }}" aria-label="Previous week"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+            <strong>{{ days.0.date|date:"j M" }} &ndash; {{ days.6.date|date:"j M Y" }}</strong>
+            <a href="?week={{ next_week|date:'Y-m-d' }}" aria-label="Next week"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+        </div>
     </nav>
 </div>
 
-{% if not has_classes %}<p class="app-message"><i class="fas fa-circle-info" aria-hidden="true"></i> <span>There are no classes in this week.</span></p>{% endif %}
-
-<div class="app-card app-week">
+{# One list of days: a 7 day calendar on wide screens, a short agenda on phones. #}
+<div class="app-week">
+    {% if not has_classes %}<p class="app-week-empty">No classes this week.</p>{% endif %}
     {% for day in days %}
-    <section class="app-day">
-        <h2 class="app-day-name">{{ day.date|date:"D" }} <span>{{ day.date|date:"j M" }}</span>{% if day.date == today %} <span class="app-badge is-blue">Today</span>{% endif %}</h2>
+    <section class="app-day {% if day.date == today %}is-today{% endif %} {% if not day.sessions %}is-empty{% endif %}">
+        <h2 class="app-day-name"><span>{{ day.date|date:"D" }}</span> <strong>{{ day.date|date:"j" }}</strong></h2>
         <div class="app-day-classes">
             {% for session in day.sessions %}
-            <a href="{{ session.get_absolute_url }}" class="app-slot">
-                <span class="app-slot-time">{{ session.start_time|date:"g:i A" }} to {{ session.end_time|date:"g:i A" }}</span>
-                <span class="app-slot-text"><strong>{{ session.title }}</strong><span class="app-muted">{{ session.product.name }}</span></span>
-                {% if session.status == 'Live' %}<span class="app-badge is-red">Live now</span>{% elif session.has_recording %}<span class="app-badge is-green">Recording</span>{% endif %}
+            {% with status=session.status %}
+            <a href="{{ session.get_absolute_url }}" class="app-slot {% if status == 'Live' %}is-live{% elif status == 'Completed' %}is-over{% endif %}">
+                <strong>{{ session.title }}</strong>
+                {% if status == 'Live' %}<span class="app-slot-note">Live now</span>{% elif session.has_recording %}<span class="app-slot-note"><i class="fas fa-play" aria-hidden="true"></i> Recording</span>{% endif %}
+                <span class="app-slot-info">
+                    <span>{% if session.start_time|date:"A" == session.end_time|date:"A" %}{{ session.start_time|date:"g:i" }}{% else %}{{ session.start_time|date:"g:i A" }}{% endif %} &ndash; {{ session.end_time|date:"g:i A" }}</span>
+                    <span class="app-slot-course">{{ session.product.name }}</span>
+                </span>
             </a>
+            {% endwith %}
             {% empty %}
-            <span class="app-muted">No classes</span>
+            <span class="app-day-free">No classes</span>
             {% endfor %}
         </div>
     </section>
