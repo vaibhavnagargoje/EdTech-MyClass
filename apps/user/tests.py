@@ -5,6 +5,7 @@ import tempfile
 from datetime import timedelta
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -82,6 +83,18 @@ class RegisterTests(TestCase):
         self.assertTrue(Profile.objects.filter(user=user).exists())
         self.assertFalse(OTPVerification.objects.exists())
 
+    def test_verification_email(self):
+        self.register(first_name='Win money')
+        email = mail.outbox[0]
+        code = OTPVerification.objects.get().otp
+        self.assertEqual(email.subject, f'{code} is your {settings.SITE_NAME} verification code')
+        html = email.alternatives[0][0]
+        for text in (email.body, html):
+            for part in (code, '5 minutes', settings.SITE_OWNER, reverse('landing_page:contact'), 'do not reply'):
+                self.assertIn(part, text)
+            # Nobody can send their own words to another person through this email.
+            self.assertNotIn('Win money', text)
+
     def test_weak_passwords_are_refused(self):
         for password in ('password', '12345678', 'short', 'ravi@example.com'):
             with self.subTest(password=password):
@@ -123,7 +136,7 @@ class RegisterTests(TestCase):
         self.assertFalse(User.objects.exists())
 
     def test_email_problem_is_explained(self):
-        with patch('apps.user.views.send_mail', side_effect=OSError), self.assertLogs('apps.user.views', 'ERROR'):
+        with patch('Edtech.emails.send_mail', side_effect=OSError), self.assertLogs('Edtech.emails', 'ERROR'):
             self.assertContains(self.register(), 'could not send')
 
 
@@ -138,6 +151,7 @@ class PasswordTests(TestCase):
     def test_reset_by_email_link(self):
         self.ask_for_link('ASHA@example.com')
         link = re.search(r'http://testserver(\S+)', mail.outbox[0].body)[1]
+        self.assertIn(f'href="http://testserver{link}"', mail.outbox[0].alternatives[0][0])
         self.assertEqual(self.client.get(link).status_code, 200)
 
         weak = self.client.post(link, {'new_password1': '12345678', 'new_password2': '12345678'})

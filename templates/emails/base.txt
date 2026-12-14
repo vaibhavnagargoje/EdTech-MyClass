@@ -1,0 +1,8 @@
+{% autoescape off %}{% block content %}{% endblock %}
+Regards,
+{{ SITE_OWNER }}
+The team behind {{ SITE_NAME }}
+{{ SITE_OWNER_URL }}
+
+This is an automatic email, so please do not reply to it. Need help? {{ contact_url }}
+{% endautoescape %}

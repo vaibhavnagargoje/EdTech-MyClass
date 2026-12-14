@@ -1,0 +1,11 @@
+{% extends "emails/base.txt" %}
+{% block content %}Hi {{ name }},
+
+{% if order.final_price > 0 %}Thank you for your purchase. {% endif %}Your access to {{ order.item }} is ready.
+
+{% for label, value in rows %}{{ label }}: {{ value }}
+{% endfor %}Total paid: {{ total }}
+
+Start learning: {{ course_url }}
+Download your invoice: {{ invoice_url }}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "emails/base.html" %}
+
+{% block preview %}Enter this code to finish creating your account. It works for {{ minutes }} minutes.{% endblock %}
+
+{% block heading %}Verify your email{% endblock %}
+
+{% block intro %}Enter this code on the {{ SITE_NAME }} website to finish creating your account.{% endblock %}
+
+{% block main %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+        <td align="center" style="padding:22px 12px;background-color:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;">
+            {# One word without spaces, so a double tap selects all of it. #}
+            <span style="font-family:Consolas,Menlo,'Courier New',monospace;font-size:34px;line-height:1.2;font-weight:700;letter-spacing:6px;padding-left:6px;color:#1e40af;-webkit-user-select:all;user-select:all;">{{ code }}</span>
+        </td>
+    </tr>
+</table>
+<p style="margin:12px 0 0;text-align:center;font-size:14px;line-height:1.5;color:#64748b;">Tap the code twice to select and copy it. It works for <strong style="color:#334155;">{{ minutes }} minutes</strong>.</p>
+{% endblock %}
+
+{% block note %}<strong>Keep this code private.</strong> We will never ask you for it by phone, message or email. If you did not create an account, you can ignore this email.{% endblock %}

@@ -7,6 +7,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.checkout.emails import send_order_confirmation
 from apps.checkout.invoice import InvoicePDF, make_invoice
 from apps.products.models import Coupon, CouponUsage, Order, UserSubscription
 from apps.user.models import Profile
@@ -122,7 +123,7 @@ class PurchaseTests(CheckoutTestCase):
 
     def test_email_problem_does_not_stop_the_purchase(self):
         self.client.post(self.url)
-        with patch('apps.checkout.emails.send_mail', side_effect=OSError), self.assertLogs('apps.checkout.emails', 'ERROR'):
+        with patch('Edtech.emails.send_mail', side_effect=OSError), self.assertLogs('Edtech.emails', 'ERROR'):
             self.pay()
         self.assertEqual(Order.objects.get().status, 'completed')
 
@@ -143,12 +144,26 @@ class PurchaseTests(CheckoutTestCase):
         page = self.client.get(reverse('checkout:order_complete', args=[order.order_id]))
         self.assertEqual(page.status_code, 404)
 
-    def test_receipt_email_links_to_the_invoice(self):
+    def test_receipt_email(self):
+        make_coupon()
+        self.apply('SAVE10')
         self.client.post(self.url)
         self.pay()
-        link = reverse('checkout:invoice', args=[Order.objects.get().order_id])
-        self.assertIn(link, mail.outbox[0].body)
-        self.assertContains(self.client.get(reverse('checkout:order_complete', args=[Order.objects.get().order_id])), link)
+        order = Order.objects.get()
+        link = reverse('checkout:invoice', args=[order.order_id])
+        email = mail.outbox[0]
+        for text in (email.body, email.alternatives[0][0]):
+            for part in (link, 'Course python', order.order_id, 'pay_1', 'Access until', 'SAVE10', '-₹100.00', '₹900.00'):
+                self.assertIn(part, text)
+        self.assertContains(self.client.get(reverse('checkout:order_complete', args=[order.order_id])), link)
+
+    def test_receipt_of_a_bundle_lists_its_courses(self):
+        order = Order.objects.create(
+            user=self.user, bundled_plan=make_bundle(self.course, make_course('java')), original_price=1500, final_price=1500,
+        )
+        order.mark_completed()
+        self.assertTrue(send_order_confirmation(order))
+        self.assertIn('Course java until', mail.outbox[0].body)
 
     def test_unknown_or_hidden_course_is_not_found(self):
         make_course('hidden', is_active=False)

@@ -1,0 +1,9 @@
+{% extends "emails/base.txt" %}
+{% block content %}Your {{ SITE_NAME }} verification code is:
+
+{{ code }}
+
+Enter it on the {{ SITE_NAME }} website to finish creating your account. It works for {{ minutes }} minutes.
+
+Keep this code private. We will never ask you for it. If you did not create an account, you can ignore this email.
+{% endblock %}

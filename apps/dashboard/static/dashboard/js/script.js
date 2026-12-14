@@ -37,3 +37,32 @@ document.querySelectorAll('form[data-once]').forEach((form) => {
 window.addEventListener('pageshow', () => {
     document.querySelectorAll('form[data-once] [type=submit]').forEach((button) => { button.disabled = false; });
 });
+
+// The code from the verification email. People often copy spaces or words with it.
+document.querySelectorAll('[data-paste-code]').forEach((button) => {
+    const input = document.getElementById(button.dataset.pasteCode);
+    const label = button.querySelector('span');
+
+    const fillIn = (text) => {
+        const isCode = (digits) => digits.length === input.maxLength;
+        const code = [...text.split(/\D+/), text.replace(/\D/g, '')].find(isCode);
+        if (!code) return false;
+        input.value = code;
+        input.form.querySelector('[type=submit]').focus();
+        return true;
+    };
+
+    input.addEventListener('paste', (event) => {
+        if (fillIn(event.clipboardData.getData('text'))) event.preventDefault();
+    });
+
+    // Not every browser lets a page read what was copied.
+    button.hidden = !navigator.clipboard?.readText;
+    button.addEventListener('click', async () => {
+        let text = '';
+        try { text = await navigator.clipboard.readText(); } catch { /* not allowed by the visitor */ }
+        const found = fillIn(text);
+        label.textContent = found ? 'Paste code' : 'No code found. Copy it from the email first.';
+        if (!found) input.focus();
+    });
+});

@@ -1,11 +1,27 @@
-import logging
-
 from django.conf import settings
-from django.core.mail import send_mail
-from django.template.loader import render_to_string
 from django.urls import reverse
 
-logger = logging.getLogger(__name__)
+from Edtech.emails import send_site_email
+
+from .invoice import day, money
+
+
+def get_receipt_rows(order):
+    """The details of an order as (label, value), without the total."""
+    rows = [('Order ID', order.order_id), ('Date', day(order.payment_completed_at or order.created_at))]
+    if order.razorpay_payment_id:
+        rows.append(('Payment ID', order.razorpay_payment_id))
+    for access in order.subscriptions.select_related('product').order_by('pk'):
+        label = f'{access.product} until' if order.bundled_plan else 'Access until'
+        rows.append((label, day(access.expiry_date)))
+    if order.discount_amount or order.tax_amount:
+        rows.append(('Price', money(order.original_price)))
+    if order.discount_amount:
+        label = f'Coupon {order.coupon_code}' if order.coupon_code else 'Discount'
+        rows.append((label, f'-{money(order.discount_amount)}'))
+    if order.tax_amount:
+        rows.append(('Tax', money(order.tax_amount)))
+    return rows
 
 
 def send_order_confirmation(order):
@@ -17,21 +33,14 @@ def send_order_confirmation(order):
     if not order.user.email:
         return False
 
-    body = render_to_string('checkout/email_confirmation.txt', {
-        'order': order,
-        'name': order.user.first_name or 'there',
-        'course_url': settings.SITE_URL + reverse('dashboard:dashboard'),
-        'invoice_url': settings.SITE_URL + reverse('checkout:invoice', args=[order.order_id]),
-        'site_name': settings.SITE_NAME,
-        'site_owner': settings.SITE_OWNER,
-    })
-    try:
-        return bool(send_mail(
-            f'Your purchase on {settings.SITE_NAME}: {order.item}',
-            body,
-            settings.DEFAULT_FROM_EMAIL,
-            [order.user.email],
-        ))
-    except Exception:
-        logger.exception('Could not send confirmation email for order %s', order.order_id)
-        return False
+    return send_site_email(
+        'checkout/emails/receipt',
+        f'Your purchase on {settings.SITE_NAME}: {order.item}',
+        order.user.email,
+        order=order,
+        name=order.user.first_name or 'there',
+        rows=get_receipt_rows(order),
+        total=money(order.final_price),
+        course_url=settings.SITE_URL + reverse('dashboard:dashboard'),
+        invoice_url=settings.SITE_URL + reverse('checkout:invoice', args=[order.order_id]),
+    )

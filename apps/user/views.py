@@ -1,12 +1,9 @@
-import logging
-
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
-from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import F
 from django.shortcuts import redirect, render
@@ -16,12 +13,10 @@ from django.views.decorators.http import require_POST
 
 from apps.products.models import Order
 from apps.products.utils import SubscriptionManager
+from Edtech.emails import send_site_email
 
 from .forms import ChangePasswordForm, DeleteAccountForm, NewPasswordForm, ProfileForm, RegisterForm
 from .models import OTPVerification, PasswordResetToken, Profile
-
-logger = logging.getLogger(__name__)
-
 
 # ---------------------------------------------------------------- helpers
 
@@ -44,22 +39,16 @@ def find_user(email):
     return (exact or matches or [None])[0]
 
 
-def send_site_email(subject, body, to):
-    """Send an email and report success, so the visitor gets a clear message."""
-    signature = f'\n\n{settings.SITE_NAME} by {settings.SITE_OWNER}\n{settings.SITE_URL}'
-    try:
-        return bool(send_mail(subject, body + signature, settings.DEFAULT_FROM_EMAIL, [to]))
-    except Exception:
-        logger.exception('Could not send email: %s', subject)
-        return False
-
-
 def send_otp(record):
+    # The name typed in the form is left out on purpose: anyone can register with
+    # somebody else's email and would be able to write to that person through it.
     return send_site_email(
-        f'Your {settings.SITE_NAME} verification code: {record.otp}',
-        f'Your verification code is {record.otp}\n\nIt works for 5 minutes. '
-        'If you did not create an account, you can ignore this email.',
+        'user/emails/otp',
+        # The code comes first, so that it is readable in a phone notification.
+        f'{record.otp} is your {settings.SITE_NAME} verification code',
         record.email,
+        code=record.otp,
+        minutes=record.LIFETIME.seconds // 60,
     )
 
 
@@ -198,10 +187,11 @@ def forgot_password(request):
             token = PasswordResetToken.objects.create(email=user.email)
             link = request.build_absolute_uri(reverse('user:reset_password', args=[token.token]))
             send_site_email(
-                'Reset your password',
-                f'Hello {user.first_name or "there"},\n\nOpen this link to choose a new password:\n{link}\n\n'
-                'The link works for 1 hour. If you did not ask for this, you can ignore this email.',
+                'user/emails/password_reset',
+                f'Reset your {settings.SITE_NAME} password',
                 user.email,
+                name=user.first_name or 'there',
+                link=link,
             )
         # The same answer for every email, so nobody can check who has an account.
         messages.success(request, "If this email has an account, a reset link is on its way. Please check your inbox.")
