@@ -1,4 +1,4 @@
-{# One video, note or file. Needs: item with is_done #}
+{# One video, note or file. Needs: item with is_done. hide_class leaves out the name of its class. #}
 <div class="app-row">
     {% if item.thumbnail_url %}
     <span class="app-row-thumb">
@@ -10,7 +10,7 @@
     {% endif %}
     <div class="app-row-text">
         <strong>{{ item.title }}</strong>
-        <span class="app-muted">{{ item.kind_label }}{% if item.is_done %} &middot; Done{% endif %}</span>
+        <span class="app-muted">{{ item.kind_label }}{% if item.session and not hide_class %} &middot; {{ item.session.title }}{% endif %}{% if item.is_done %} &middot; Done{% endif %}</span>
     </div>
     <a href="{{ item.get_absolute_url }}" class="app-link">Open<span class="sr-only"> {{ item.title }}</span></a>
 </div>

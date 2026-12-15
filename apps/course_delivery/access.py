@@ -43,7 +43,11 @@ def get_sessions_for_user(user, product=None):
 
 def get_resources_for_user(user, product=None):
     """Materials the user can see, in display order."""
-    return _visible_items(CourseResource, user, product).order_by('display_order', '-created_at')
+    return (
+        _visible_items(CourseResource, user, product)
+        .select_related('session')
+        .order_by('display_order', '-created_at')
+    )
 
 
 def get_deliverables_for_user(user, product=None):

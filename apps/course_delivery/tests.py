@@ -484,3 +484,71 @@ class AdminTests(TestCase):
             with self.subTest(name=name):
                 self.assertEqual(self.client.get(reverse(f'admin:course_delivery_{name}_changelist')).status_code, 200)
                 self.assertEqual(self.client.get(reverse(f'admin:course_delivery_{name}_add')).status_code, 200)
+
+
+class ClassNotesTests(TestCase):
+    def setUp(self):
+        self.student = make_user()
+        self.course = make_course()
+        give_access(self.student, self.course)
+        self.basics = Module.objects.create(product=self.course, title='Basics')
+        self.loops = add_class(self.course, 'Loops class', module=self.basics)
+        self.client.force_login(self.student)
+
+    def test_notes_show_on_the_class_and_in_study_material(self):
+        notes = CourseResource.objects.create(title='Loop notes', session=self.loops)
+        CourseResource.objects.create(product=self.course, module=self.basics, title='Cheat sheet')
+        # Course and module come from the class.
+        self.assertEqual((notes.product, notes.module), (self.course, self.basics))
+
+        class_page = self.client.get(page_url('session_detail', self.loops.id))
+        self.assertContains(class_page, 'Notes and files for this class')
+        self.assertContains(class_page, 'Loop notes')
+        self.assertNotContains(class_page, 'Cheat sheet')
+
+        materials = self.client.get(page_url('materials')).content.decode()
+        self.assertIn('Loops class', materials)
+        self.assertIn('More material', materials)
+        self.assertLess(materials.index('Loop notes'), materials.index('More material'))
+        self.assertLess(materials.index('More material'), materials.index('Cheat sheet'))
+
+        self.assertContains(self.client.get(page_url('resource_detail', notes.id)), 'For the class')
+
+    def test_class_without_notes(self):
+        self.assertNotContains(self.client.get(page_url('session_detail', self.loops.id)), 'Notes and files for this class')
+
+    def test_notes_for_one_student_stay_private(self):
+        notes = CourseResource.objects.create(title='Private notes', session=self.loops)
+        notes.specific_users.add(make_user('other@example.com'))
+        self.assertNotContains(self.client.get(page_url('session_detail', self.loops.id)), 'Private notes')
+
+    def test_class_of_another_course_or_module_is_refused(self):
+        other_class = add_class(make_course('django'), 'Views')
+        with self.assertRaises(ValidationError) as caught:
+            CourseResource(product=self.course, session=other_class, title='Notes').full_clean()
+        self.assertIn('session', caught.exception.message_dict)
+
+        advanced = Module.objects.create(product=self.course, title='Advanced')
+        with self.assertRaises(ValidationError) as caught:
+            CourseResource(product=self.course, module=advanced, session=self.loops, title='Notes').full_clean()
+        self.assertIn('module', caught.exception.message_dict)
+
+    def test_teacher_adds_notes_on_the_class_page(self):
+        self.client.force_login(make_user('teacher@example.com', is_staff=True, is_superuser=True))
+        page_url_ = reverse('admin:course_delivery_coursesession_change', args=[self.loops.id])
+        self.assertContains(self.client.get(page_url_), 'Notes and files for this class')
+        start = timezone.localtime(self.loops.start_time)
+        end = timezone.localtime(self.loops.end_time)
+        prefix = 'materials'
+        response = self.client.post(page_url_, {
+            'product': self.course.id, 'module': self.basics.id, 'title': 'Loops class', 'description': '',
+            'start_time_0': start.strftime('%Y-%m-%d'), 'start_time_1': start.strftime('%H:%M:%S'),
+            'end_time_0': end.strftime('%Y-%m-%d'), 'end_time_1': end.strftime('%H:%M:%S'),
+            'meeting_platform': 'zoom', 'meeting_link': 'https://meet.example.com/room', 'recording_url': '',
+            f'{prefix}-TOTAL_FORMS': 1, f'{prefix}-INITIAL_FORMS': 0,
+            f'{prefix}-0-title': 'Loop notes', f'{prefix}-0-resource_type': 'instruction',
+            f'{prefix}-0-content': 'for i in range(3)', f'{prefix}-0-display_order': 0,
+        })
+        self.assertEqual(response.status_code, 302, response.content[:3000])
+        notes = CourseResource.objects.get(title='Loop notes')
+        self.assertEqual((notes.session, notes.product, notes.module), (self.loops, self.course, self.basics))

@@ -14,7 +14,14 @@
 {% for group in groups %}
 <section class="app-card">
     <h2 class="app-section-title">{{ group.title }}</h2>
-    {% for item in group.items %}{% include "course_delivery/_material_row.html" %}{% endfor %}
+    {% for session, items in group.parts %}
+    {% if session %}
+    <h3 class="app-part-title"><i class="fas fa-chalkboard-user" aria-hidden="true"></i> <a href="{{ session.get_absolute_url }}">{{ session.title }}</a><span class="app-muted"> &middot; {{ session.start_time|date:"j M" }}</span></h3>
+    {% elif group.parts|length > 1 %}
+    <h3 class="app-part-title"><i class="fas fa-book" aria-hidden="true"></i> More material</h3>
+    {% endif %}
+    {% for item in items %}{% include "course_delivery/_material_row.html" with hide_class=True %}{% endfor %}
+    {% endfor %}
 </section>
 {% empty %}
 <div class="app-card app-empty">

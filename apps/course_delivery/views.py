@@ -147,6 +147,19 @@ def classes(request, courses, course):
     })
 
 
+def split_by_class(items):
+    """
+    Material of one module as (class or None, items): one part per class in the
+    order of the classes, then the material that belongs to no class.
+    """
+    parts = {}
+    for item in items:
+        parts.setdefault(item.session, []).append(item)
+    loose = parts.pop(None, [])
+    ordered = sorted(parts.items(), key=lambda part: (part[0].start_time, part[0].pk))
+    return ordered + ([(None, loose)] if loose else [])
+
+
 @course_page
 def materials(request, courses, course):
     """Videos, notes and files grouped by module. ?type= shows only one kind."""
@@ -159,7 +172,7 @@ def materials(request, courses, course):
     for module in CourseContent(request.user, course).modules:
         items = [r for r in module.resources if not selected or r.resource_type == selected]
         if items:
-            groups.append({'title': module.title, 'items': items})
+            groups.append({'title': module.title, 'parts': split_by_class(items)})
 
     return render(request, 'course_delivery/materials.html', {
         'courses': courses,
@@ -285,9 +298,14 @@ def session_detail(request, session_id):
     session = get_object_or_404(CourseSession.objects.select_related('product', 'module'), id=session_id)
     if not can_open(request.user, session):
         return access_denied(request)
+    notes = list(get_resources_for_user(request.user, session.product).filter(session=session))
+    read = set(request.user.completed_resources.filter(session=session).values_list('pk', flat=True))
+    for item in notes:
+        item.is_done = item.pk in read
     return render(request, 'course_delivery/session_detail.html', {
         'session': session,
         'product': session.product,
+        'notes': notes,
         **get_lesson_progress(request, session),
     })
 
@@ -297,7 +315,7 @@ def resource_detail(request, resource_id):
     """
     View for individual resource detail page.
     """
-    resource = get_object_or_404(CourseResource.objects.select_related('product', 'module'), id=resource_id)
+    resource = get_object_or_404(CourseResource.objects.select_related('product', 'module', 'session'), id=resource_id)
     if not can_open(request.user, resource):
         return access_denied(request)
     return render(request, 'course_delivery/resource_detail.html', {

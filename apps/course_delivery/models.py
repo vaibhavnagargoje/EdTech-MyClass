@@ -213,6 +213,11 @@ class CourseResource(Lesson):
     product = models.ForeignKey(MyProducts, on_delete=models.CASCADE, related_name='course_resources')
     title = models.CharField(max_length=200)
     resource_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default='instruction')
+    session = models.ForeignKey(
+        CourseSession, on_delete=models.SET_NULL, null=True, blank=True, related_name='materials',
+        verbose_name='class',
+        help_text="Optional. The class these notes are for. They show on that class and in Study Material.",
+    )
 
     # Content
     content = models.TextField(blank=True, help_text="Main text content or description")
@@ -243,6 +248,26 @@ class CourseResource(Lesson):
 
     def __str__(self):
         return f"{self.title} ({self.get_resource_type_display()})"
+
+    def take_course_from_class(self):
+        """Notes added on the class page in admin take the course and module of their class."""
+        if self.session_id:
+            if not self.product_id:
+                self.product_id = self.session.product_id
+            if not self.module_id:
+                self.module_id = self.session.module_id
+
+    def save(self, *args, **kwargs):
+        self.take_course_from_class()
+        super().save(*args, **kwargs)
+
+    def clean(self):
+        self.take_course_from_class()
+        super().clean()
+        if self.session_id and self.session.product_id != self.product_id:
+            raise ValidationError({'session': 'This class belongs to a different course.'})
+        if self.session_id and self.session.module_id and self.module_id != self.session.module_id:
+            raise ValidationError({'module': f'Its class is in the module "{self.session.module.title}".'})
 
     def get_absolute_url(self):
         return reverse('dashboard:course_delivery:resource_detail', args=[self.pk])

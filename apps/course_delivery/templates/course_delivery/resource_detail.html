@@ -7,6 +7,7 @@
 
 <div class="app-card">
     <h1 class="app-title">{{ resource.title }}</h1>
+    {% if resource.session %}<p class="app-subtitle">For the class <a href="{{ resource.session.get_absolute_url }}" class="app-link">{{ resource.session.title }}</a> on {{ resource.session.start_time|date:"j M Y" }}</p>{% endif %}
 
     {% if resource.embed_url %}
     {% include "course_delivery/_video.html" with url=resource.embed_url title=resource.title %}

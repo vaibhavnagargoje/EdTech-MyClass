@@ -31,4 +31,11 @@
         {% endif %}
     </div>
 </div>
+
+{% if notes %}
+<section class="app-card">
+    <h2 class="app-section-title">Notes and files for this class</h2>
+    {% for item in notes %}{% include "course_delivery/_material_row.html" with hide_class=True %}{% endfor %}
+</section>
+{% endif %}
 {% endblock content %}

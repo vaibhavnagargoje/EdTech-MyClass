@@ -48,8 +48,20 @@ class ModuleAdmin(admin.ModelAdmin):
     ordering = ['product__name', 'display_order', 'id']
 
 
+class ClassMaterialInline(admin.StackedInline):
+    """Notes and files added straight on the class. They also show in Study Material."""
+    model = CourseResource
+    fk_name = 'session'
+    extra = 0
+    verbose_name = 'note or file for this class'
+    verbose_name_plural = 'Notes and files for this class'
+    fields = ('title', 'resource_type', 'content', 'video_url', 'file_upload', 'display_order')
+    show_change_link = True
+
+
 @admin.register(CourseSession)
 class CourseSessionAdmin(admin.ModelAdmin):
+    inlines = [ClassMaterialInline]
     list_display = ('title', 'product', 'module', 'start_time', 'meeting_platform', 'status', 'is_public')
     list_filter = ('meeting_platform', 'start_time', 'is_public', 'product')
     list_select_related = ('product', 'module__product')
@@ -75,16 +87,17 @@ class CourseSessionAdmin(admin.ModelAdmin):
 
 @admin.register(CourseResource)
 class CourseResourceAdmin(admin.ModelAdmin):
-    list_display = ('title', 'product', 'module', 'resource_type', 'display_order', 'created_at')
+    list_display = ('title', 'product', 'module', 'session', 'resource_type', 'display_order', 'created_at')
     list_filter = ('resource_type', 'product', 'created_at')
-    list_select_related = ('product', 'module__product')
-    search_fields = ('title', 'product__name', 'content')
-    autocomplete_fields = ['product', 'module', 'specific_users']
+    list_select_related = ('product', 'module__product', 'session')
+    search_fields = ('title', 'product__name', 'content', 'session__title')
+    autocomplete_fields = ['product', 'module', 'session', 'specific_users']
     list_editable = ('display_order',)
 
     fieldsets = (
         ('Resource Info', {
-            'fields': ('product', 'module', 'title', 'resource_type', 'display_order')
+            'fields': ('product', 'module', 'session', 'title', 'resource_type', 'display_order'),
+            'description': 'Pick a class to show these notes on that class. Its module is filled in for you.',
         }),
         ('Content', {
             'fields': ('content', 'video_url', 'file_upload', 'thumbnail')
