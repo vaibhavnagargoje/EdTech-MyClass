@@ -7,7 +7,7 @@
             <h2 class="app-section-title" style="margin:.5rem 0 .25rem;">{{ session.title }}</h2>
             <span class="app-muted">{% if status == 'Live' %}Until {{ session.end_time|date:"g:i A" }}{% else %}{{ session.start_time|date:"D, j M" }} at {{ session.start_time|date:"g:i A" }}{% endif %} on {{ session.get_meeting_platform_display }}{% if status == 'Live' and session.meeting_password %} &middot; Password: {{ session.meeting_password }}{% endif %}</span>
         </div>
-        {% if status == 'Live' %}
+        {% if status == 'Live' and session.meeting_link %}
         <a href="{{ session.meeting_link }}" target="_blank" rel="noopener" class="mc-btn mc-btn-primary"><i class="fas fa-video" aria-hidden="true"></i> Join class</a>
         {% else %}
         <a href="{{ session.get_absolute_url }}" class="mc-btn mc-btn-ghost">View class</a>

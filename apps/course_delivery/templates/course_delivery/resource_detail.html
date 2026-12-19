@@ -1,27 +1,21 @@
-{% extends "dashboard/core_base.html" %}
+{% extends "course_delivery/lesson_base.html" %}
 
-{% block title %}{{ resource.title }}{% endblock title %}
+{% block meta %}
+<span class="app-badge">{{ resource.kind_label }}</span>
+{% if resource.session %}<span>For the lecture <a href="{{ resource.session.get_absolute_url }}" class="app-link">{{ resource.session.title }}</a></span>{% endif %}
+{% endblock %}
 
-{% block content %}
-{% include "course_delivery/_back_link.html" with item=resource %}
+{% block lesson %}
+{% if resource.file_upload %}
+{% include "course_delivery/_lesson_file.html" with item=resource url=resource.file_upload.url %}
+{% endif %}
 
 <div class="app-card">
-    <h1 class="app-title">{{ resource.title }}</h1>
-    {% if resource.session %}<p class="app-subtitle">For the class <a href="{{ resource.session.get_absolute_url }}" class="app-link">{{ resource.session.title }}</a> on {{ resource.session.start_time|date:"j M Y" }}</p>{% endif %}
-
-    {% if resource.embed_url %}
-    {% include "course_delivery/_video.html" with url=resource.embed_url title=resource.title %}
-    {% elif resource.video_url %}
-    <p style="margin:1.25rem 0 0;"><a href="{{ resource.video_url }}" target="_blank" rel="noopener" class="mc-btn mc-btn-primary"><i class="fas fa-play" aria-hidden="true"></i> Watch video</a></p>
+    {% if resource.content %}<div class="app-text">{{ resource.content|urlize }}</div>{% endif %}
+    {% if resource.file_upload and resource.allow_download %}
+    <p class="app-download"><a href="{{ resource.file_upload.url }}" download class="mc-btn mc-btn-ghost mc-btn-sm"><i class="fas fa-download" aria-hidden="true"></i> Download {% if resource.file_kind == 'pdf' %}PDF{% elif resource.file_kind == 'image' %}picture{% else %}file{% endif %}</a></p>
     {% endif %}
-
-    {% if resource.content %}<div class="app-text" style="margin-top:1.25rem;">{{ resource.content|urlize }}</div>{% endif %}
-
-    {% if resource.file_upload %}
-    <p style="margin:1.25rem 0 0;"><a href="{{ resource.file_upload.url }}" download class="mc-btn mc-btn-primary"><i class="fas fa-download" aria-hidden="true"></i> Download file</a></p>
-    {% endif %}
-
     {% url 'dashboard:course_delivery:resource_done' resource.id as done_url %}
     {% include "course_delivery/_done_button.html" %}
 </div>
-{% endblock content %}
+{% endblock %}

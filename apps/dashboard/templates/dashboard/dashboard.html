@@ -4,29 +4,7 @@
 
 {% block content %}
 {% if course %}
-<section class="app-hero">
-    <div class="app-hero-top">
-        <div class="app-hero-text">
-            <span class="app-hero-label">Hi {{ user.first_name|default:user.username }}, your course</span>
-            <h1 class="app-hero-title">{{ course.name }}</h1>
-            {% if access %}<span class="app-hero-note">Access until {{ access.expiry_date|date:"j M Y" }}</span>{% endif %}
-        </div>
-        {% include "course_delivery/_course_switch.html" %}
-    </div>
-    {% if content.percent is not None %}
-    <div class="app-hero-bottom">
-        <div class="app-hero-progress">
-            <span>{{ content.percent }}% complete</span>
-            {% include "course_delivery/_progress.html" with percent=content.percent %}
-        </div>
-        {% if content.next_lesson %}
-        <a href="{{ content.next_lesson.get_absolute_url }}" class="mc-btn mc-btn-primary mc-btn-sm app-hero-button"><i class="fas fa-play" aria-hidden="true"></i> <span>Continue: {{ content.next_lesson.title|truncatechars:32 }}</span></a>
-        {% else %}
-        <span class="app-badge is-green"><i class="fas fa-check" aria-hidden="true"></i> All lessons done</span>
-        {% endif %}
-    </div>
-    {% endif %}
-</section>
+{% include "course_delivery/_course_header.html" %}
 {% else %}
 <div class="app-header">
     <h1 class="app-title">Hi, {{ user.first_name|default:user.username }}</h1>
@@ -52,7 +30,7 @@
 <div class="app-card app-empty">
     <i class="fas fa-book-open" aria-hidden="true"></i>
     <h2>You have no courses yet</h2>
-    <p>Choose a course to start. Your classes, recordings and notes will appear here.</p>
+    <p>Choose a course to start. Your modules, live classes and notes will appear here.</p>
     <a href="{% url 'dashboard:products:products' %}" class="mc-btn mc-btn-primary">Browse courses</a>
 </div>
 
@@ -60,29 +38,6 @@
 {% for session in first_classes %}
 {% include "course_delivery/_class_banner.html" %}
 {% endfor %}
-
-<nav class="app-tiles" aria-label="Course sections">
-    <a href="{% url 'dashboard:course_delivery:classes' %}" class="app-tile">
-        <i class="fas fa-video" aria-hidden="true"></i>
-        <span><strong>Classes</strong>{% if content.live %}Live now{% else %}{{ content.upcoming|length }} upcoming{% endif %}</span>
-    </a>
-    <a href="{% url 'dashboard:course_delivery:materials' %}" class="app-tile">
-        <i class="fas fa-book" aria-hidden="true"></i>
-        <span><strong>Study Material</strong>{{ content.resources|length }} item{{ content.resources|length|pluralize }}</span>
-    </a>
-    <a href="{% url 'dashboard:course_delivery:assignments' %}" class="app-tile">
-        <i class="fas fa-laptop-code" aria-hidden="true"></i>
-        <span><strong>Assignments</strong>{{ content.assignments_to_do|length }} to do</span>
-    </a>
-    <a href="{% url 'dashboard:course_delivery:tests' %}" class="app-tile">
-        <i class="fas fa-list-check" aria-hidden="true"></i>
-        <span><strong>Tests</strong>Coming soon</span>
-    </a>
-    <a href="{% url 'dashboard:course_delivery:doubts' %}" class="app-tile">
-        <i class="fas fa-circle-question" aria-hidden="true"></i>
-        <span><strong>Doubts</strong>Ask your teacher</span>
-    </a>
-</nav>
 
 {% if is_empty %}
 <div class="app-card app-empty">
@@ -101,9 +56,11 @@
     </div>
     <div class="app-module-grid">
         {% for group in content.modules %}
-        <a href="{% if group.module %}{{ group.module.get_absolute_url }}{% else %}{% url 'dashboard:course_delivery:other_lessons' %}{% endif %}" class="app-module">
-            <span class="app-module-mark" aria-hidden="true">{{ group.title|slice:":2" }}</span>
-            <span class="app-module-title">{{ group.title }}</span>
+        <a href="{{ group.get_absolute_url }}" class="app-module">
+            <span class="app-module-mark" aria-hidden="true">{% if group.module %}{{ forloop.counter }}{% else %}<i class="fas fa-layer-group"></i>{% endif %}</span>
+            <span class="app-module-title">{{ group.title }}
+                {% if group.summary %}<span class="app-module-note">{{ group.summary }}</span>{% endif %}
+            </span>
             {% if group.percent is not None %}
             <span class="app-module-progress">{{ group.percent }}%{% include "course_delivery/_progress.html" with percent=group.percent %}</span>
             {% endif %}
@@ -111,7 +68,7 @@
         </a>
         {% endfor %}
     </div>
-    <p class="app-muted" style="margin:.75rem 0 0;">Progress counts materials, class recordings and assignments.</p>
+    <p class="app-muted" style="margin:.75rem 0 0;">Progress counts recorded lectures, notes and assignments.</p>
 </section>
 {% endif %}
 

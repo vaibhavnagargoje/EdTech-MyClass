@@ -1,0 +1,11 @@
+{# The notes of one module as small cards: first those of each lecture, then the rest. Needs: parts, a list of (lecture or None, notes) #}
+{% for session, items in parts %}
+{% if session %}
+<h3 class="app-part-title"><i class="fas fa-chalkboard-user" aria-hidden="true"></i> <a href="{{ session.get_absolute_url }}">{{ session.title }}</a>{% if session.start_time %}<span class="app-muted"> &middot; {{ session.start_time|date:"j M" }}</span>{% endif %}</h3>
+{% elif parts|length > 1 %}
+<h3 class="app-part-title"><i class="fas fa-book" aria-hidden="true"></i> More notes</h3>
+{% endif %}
+<div class="app-note-grid">
+    {% for item in items %}{% include "course_delivery/_note_card.html" with hide_class=True %}{% endfor %}
+</div>
+{% endfor %}

@@ -1,0 +1,22 @@
+{% extends "course_delivery/inner_base.html" %}
+{# A lecture, a note or an assignment, with the other lessons of its module beside it. #}
+{# Needs what lesson_page_context() gives: lesson, product, group, module_url, is_done, next_lesson. #}
+{# `group` is None when a public lesson is opened without the course. Then there is nothing to go back to but My Learning. #}
+
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block heading %}{{ lesson.title }}{% endblock %}
+{% block back_url %}{% if group %}{{ module_url }}{% else %}{% url 'dashboard:dashboard' %}{% endif %}{% endblock %}
+{% block crumbs %}
+{% if group %}
+<a href="{% url 'dashboard:dashboard' %}?course={{ product.id }}">{{ product.name }}</a>
+<i class="fas fa-chevron-right" aria-hidden="true"></i>
+<a href="{{ module_url }}">{{ group.title }}</a>
+{% else %}<a href="{% url 'dashboard:dashboard' %}">My Learning</a>{% endif %}
+{% endblock %}
+
+{% block body %}
+<div class="app-lesson-page {% if group %}has-side{% endif %}">
+    <div class="app-stack">{% block lesson %}{% endblock %}</div>
+    {% if group %}{% include "course_delivery/_module_lessons.html" %}{% endif %}
+</div>
+{% endblock %}

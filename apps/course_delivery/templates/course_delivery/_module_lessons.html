@@ -1,0 +1,26 @@
+{# Everything in the module, so a student can go on without going back. Needs: group, module_url, lesson (the open one) #}
+<aside class="app-side" aria-labelledby="sideTitle">
+    <h2 class="app-side-title" id="sideTitle">In this module</h2>
+    {% if group.sessions %}
+    <h3 class="app-side-kind">Lectures</h3>
+    {% for item in group.sessions %}
+    {% if item.has_recording %}
+    {% include "course_delivery/_module_lesson.html" with icon="fa-play" note=item.day_label %}
+    {% else %}
+    {% include "course_delivery/_module_lesson.html" with icon="fa-clock" note=item.day_label %}
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+    {% if group.resources %}
+    <h3 class="app-side-kind">Notes</h3>
+    {% for item in group.resources %}
+    {% include "course_delivery/_module_lesson.html" with icon=item.icon note=item.kind_label %}
+    {% endfor %}
+    {% endif %}
+    {% if group.assignments %}
+    <h3 class="app-side-kind">Assignments</h3>
+    {% for item in group.assignments %}
+    {% include "course_delivery/_module_lesson.html" with icon=item.icon note=item.due_label %}
+    {% endfor %}
+    {% endif %}
+</aside>

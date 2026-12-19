@@ -6,10 +6,6 @@ from .models import CourseResource, CourseSession
 app_name = 'course_delivery'
 
 urlpatterns = [
-    # API endpoint for fetching course content
-    path('api/content/', views.get_course_content_api, name='get_course_content'),
-    path('api/content/<int:product_id>/', views.get_course_content_api, name='get_course_content_by_product'),
-
     # Pages about the selected course (?course=<id> selects another one)
     path('classes/', views.classes, name='classes'),
     path('materials/', views.materials, name='materials'),

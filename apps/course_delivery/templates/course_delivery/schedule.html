@@ -1,14 +1,9 @@
-{% extends "dashboard/core_base.html" %}
+{% extends "course_delivery/inner_base.html" %}
 
-{% block title %}Weekly Schedule{% endblock title %}
-
-{% block content %}
-{% include "course_delivery/_back_to_learning.html" %}
-<div class="app-header">
-    <div>
-        <h1 class="app-title">Weekly Schedule</h1>
-        <p class="app-subtitle">Classes from all your courses</p>
-    </div>
+{% block title %}Weekly Schedule{% endblock %}
+{% block heading %}Weekly Schedule{% endblock %}
+{% block meta %}Classes from all your courses{% endblock %}
+{% block head_side %}
     <nav class="app-week-nav" aria-label="Choose a week">
         {% if not is_this_week %}<a href="{% url 'dashboard:course_delivery:schedule' %}" class="app-link">This week</a>{% endif %}
         <div class="app-week-switch">
@@ -17,8 +12,9 @@
             <a href="?week={{ next_week|date:'Y-m-d' }}" aria-label="Next week"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
         </div>
     </nav>
-</div>
+{% endblock %}
 
+{% block body %}
 {# One list of days: a 7 day calendar on wide screens, a short agenda on phones. #}
 <div class="app-week">
     {% if not has_classes %}<p class="app-week-empty">No classes this week.</p>{% endif %}
@@ -44,4 +40,4 @@
     </section>
     {% endfor %}
 </div>
-{% endblock content %}
+{% endblock %}

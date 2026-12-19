@@ -1,0 +1,8 @@
+{# Shows the file of a note in the page. A file that cannot be shown, such as a zip, only has its download button. Needs: item, url #}
+{% if item.file_kind == 'pdf' %}
+{% include "course_delivery/_pdf_viewer.html" %}
+{% elif item.file_kind == 'image' %}
+<img class="app-file-image" src="{{ url }}" alt="{{ item.title }}"{% if not item.allow_download %} draggable="false" oncontextmenu="return false"{% endif %}>
+{% elif not item.allow_download %}
+<p class="app-card app-muted">This file cannot be shown here. Ask your teacher for it.</p>
+{% endif %}

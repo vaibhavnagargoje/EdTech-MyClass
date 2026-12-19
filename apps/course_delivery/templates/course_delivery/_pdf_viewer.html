@@ -1,0 +1,17 @@
+{% load static %}
+{# A PDF drawn page by page, so the browser's own save and print buttons never show. Needs: item, url #}
+<div class="app-pdf" data-pdf="{{ url }}"
+     data-lib="{% static 'dashboard/vendor/pdfjs/pdf.min.js' %}"
+     data-worker="{% static 'dashboard/vendor/pdfjs/pdf.worker.min.js' %}"
+     {% if not item.allow_download %}data-protect{% endif %}>
+    <div class="app-pdf-bar">
+        <span data-pdf-status aria-live="polite">Opening&hellip;</span>
+        <span class="app-pdf-buttons">
+            <button type="button" data-pdf-zoom="-1" aria-label="Smaller"><i class="fas fa-minus" aria-hidden="true"></i></button>
+            <button type="button" data-pdf-zoom="1" aria-label="Larger"><i class="fas fa-plus" aria-hidden="true"></i></button>
+            <button type="button" data-pdf-full aria-label="Full screen" hidden><i class="fas fa-expand" aria-hidden="true"></i></button>
+        </span>
+    </div>
+    <div class="app-pdf-pages" data-pdf-pages tabindex="0" aria-label="{{ item.title }}"></div>
+</div>
+<script type="module" src="{% static 'dashboard/js/pdf-viewer.js' %}"></script>

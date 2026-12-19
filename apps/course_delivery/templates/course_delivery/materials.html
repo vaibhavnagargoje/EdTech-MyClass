@@ -1,33 +1,20 @@
 {% extends "dashboard/core_base.html" %}
 
-{% block title %}Study Material{% endblock title %}
+{% block title %}Notes{% endblock title %}
 
 {% block content %}
-{% include "course_delivery/_course_header.html" with title="Study Material" %}
-
-<nav class="app-tabs" aria-label="Kind of material">
-    {% for value, label in types %}
-    <a href="?type={{ value }}" class="app-tab {% if value == selected %}is-active{% endif %}" {% if value == selected %}aria-current="page"{% endif %}>{{ label }}</a>
-    {% endfor %}
-</nav>
+{% include "course_delivery/_course_header.html" with title="Notes" %}
 
 {% for group in groups %}
-<section class="app-card">
+<section class="app-section">
     <h2 class="app-section-title">{{ group.title }}</h2>
-    {% for session, items in group.parts %}
-    {% if session %}
-    <h3 class="app-part-title"><i class="fas fa-chalkboard-user" aria-hidden="true"></i> <a href="{{ session.get_absolute_url }}">{{ session.title }}</a><span class="app-muted"> &middot; {{ session.start_time|date:"j M" }}</span></h3>
-    {% elif group.parts|length > 1 %}
-    <h3 class="app-part-title"><i class="fas fa-book" aria-hidden="true"></i> More material</h3>
-    {% endif %}
-    {% for item in items %}{% include "course_delivery/_material_row.html" with hide_class=True %}{% endfor %}
-    {% endfor %}
+    {% include "course_delivery/_note_parts.html" with parts=group.parts %}
 </section>
 {% empty %}
 <div class="app-card app-empty">
     <i class="fas fa-book" aria-hidden="true"></i>
     <h2>Nothing here yet</h2>
-    <p>{% if selected %}This course has no material of this kind.{% else %}Your teacher has not added study material yet.{% endif %}</p>
+    <p>Your teacher has not added notes or files yet.</p>
 </div>
 {% endfor %}
 {% endblock content %}

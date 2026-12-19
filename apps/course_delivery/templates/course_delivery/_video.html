@@ -1,3 +1,19 @@
-<iframe class="app-video" style="margin-top:1.25rem;" src="{{ url }}" title="{{ title }}"
+{# The video of a lecture. Needs: item, a lecture whose video can be watched now #}
+{% if item.embed_url %}
+<iframe class="app-video" src="{{ item.embed_url }}" title="{{ item.title }}"
         referrerpolicy="strict-origin-when-cross-origin"
         allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+{% elif item.video_src %}
+{# Our own player. Without "Allow download" it has no save button and no right-click menu. #}
+<video class="app-video" src="{{ item.video_src }}" controls playsinline preload="metadata"
+       {% if item.thumbnail_url %}poster="{{ item.thumbnail_url }}"{% endif %}
+       {% if not item.allow_download %}controlslist="nodownload" oncontextmenu="return false"{% endif %}>
+    Your browser cannot play this video.
+</video>
+{% else %}
+<div class="app-card app-empty">
+    <i class="fas fa-film" aria-hidden="true"></i>
+    <h2>This video opens on another website</h2>
+    <a href="{{ item.recording_url }}" target="_blank" rel="noopener" class="mc-btn mc-btn-primary"><i class="fas fa-play" aria-hidden="true"></i> Watch recording</a>
+</div>
+{% endif %}

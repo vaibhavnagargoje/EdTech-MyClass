@@ -1,16 +1,17 @@
-{% extends "dashboard/core_base.html" %}
+{% extends "course_delivery/lesson_base.html" %}
 
-{% block title %}{{ assignment.title }}{% endblock title %}
+{% block meta %}
+<span class="app-badge">Assignment</span>
+{% if assignment.is_overdue and not submission %}<span class="app-badge is-amber">Overdue</span>{% endif %}
+<span>{% if assignment.due_date %}Due {{ assignment.due_date|date:"l, j F Y" }} at {{ assignment.due_date|date:"g:i A" }}{% else %}No due date{% endif %} &middot; {{ assignment.max_marks }} marks</span>
+{% endblock %}
 
-{% block content %}
-{% include "course_delivery/_back_link.html" with item=assignment %}
-
+{% block lesson %}
 <div class="app-card">
-    <h1 class="app-title">{{ assignment.title }}</h1>
-    <p class="app-subtitle">{% if assignment.due_date %}Due {{ assignment.due_date|date:"l, j F Y" }} at {{ assignment.due_date|date:"g:i A" }}{% else %}No due date{% endif %} &middot; {{ assignment.max_marks }} marks</p>
-    <div class="app-text" style="margin-top:1.25rem;">{{ assignment.instructions|urlize }}</div>
+    <h2 class="app-section-title">What to do</h2>
+    <div class="app-text">{{ assignment.instructions|urlize }}</div>
     {% if assignment.attachment %}
-    <p style="margin:1.25rem 0 0;"><a href="{{ assignment.attachment.url }}" download class="mc-btn mc-btn-ghost mc-btn-sm"><i class="fas fa-download" aria-hidden="true"></i> Download file</a></p>
+    <p class="app-download"><a href="{{ assignment.attachment.url }}" download class="mc-btn mc-btn-ghost mc-btn-sm"><i class="fas fa-download" aria-hidden="true"></i> Download file</a></p>
     {% endif %}
 </div>
 
@@ -46,4 +47,4 @@
     </form>
 </section>
 {% endif %}
-{% endblock content %}
+{% endblock %}

@@ -1,51 +1,56 @@
-{% extends "dashboard/core_base.html" %}
+{% extends "course_delivery/inner_base.html" %}
 
-{% block title %}{{ group.title }}{% endblock title %}
+{% block title %}{{ group.title }}{% endblock %}
+{% block back_url %}{% url 'dashboard:dashboard' %}?course={{ course.id }}{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard:dashboard' %}?course={{ course.id }}">{{ course.name }}</a>{% endblock %}
+{% block heading %}{{ group.title }}{% endblock %}
+{% block meta %}{{ group.description }}{% endblock %}
 
-{% block content %}
-<a href="{% url 'dashboard:dashboard' %}?course={{ course.id }}" class="app-link app-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ course.name }}</a>
-
-<div class="app-header">
-    <div>
-        <h1 class="app-title">{{ group.title }}</h1>
-        {% if group.description %}<p class="app-subtitle">{{ group.description }}</p>{% endif %}
-    </div>
-    {% if group.percent is not None %}
-    <div class="app-header-progress">
-        <span>{{ group.percent }}% complete</span>
-        {% include "course_delivery/_progress.html" with percent=group.percent %}
-    </div>
-    {% endif %}
-</div>
-
+{% block body %}
 {% if group.is_empty %}
 <div class="app-card app-empty">
     <i class="fas fa-hourglass-half" aria-hidden="true"></i>
     <h2>Nothing here yet</h2>
     <p>Your teacher has not added lessons to this module yet.</p>
 </div>
-{% endif %}
+{% else %}
+<nav class="app-tabs" aria-label="Kind of lesson">
+    {% for name, label, count in tabs %}
+    <a href="?tab={{ name }}" class="app-tab {% if name == tab %}is-active{% endif %}" {% if name == tab %}aria-current="page"{% endif %}>{{ label }}{% if count is not None %} <span class="app-tab-count">{{ count }}</span>{% endif %}</a>
+    {% endfor %}
+</nav>
 
+{% if tab == 'lectures' %}
 {% if group.sessions %}
-<section class="app-section">
-    <h2 class="app-section-title">Classes</h2>
-    <div class="app-lesson-grid">
-        {% for session in group.sessions %}{% include "course_delivery/_class_card.html" with hide_module=True %}{% endfor %}
-    </div>
-</section>
+<div class="app-lesson-grid">
+    {% for session in group.sessions %}{% include "course_delivery/_class_card.html" with hide_module=True %}{% endfor %}
+</div>
+{% else %}
+<p class="app-card app-muted">This module has no lectures yet.</p>
 {% endif %}
 
-{% if group.resources %}
-<section class="app-card">
-    <h2 class="app-section-title">Study material</h2>
-    {% for item in group.resources %}{% include "course_delivery/_material_row.html" %}{% endfor %}
-</section>
+{% elif tab == 'notes' %}
+{% if note_parts %}
+<div>{% include "course_delivery/_note_parts.html" with parts=note_parts %}</div>
+{% else %}
+<p class="app-card app-muted">This module has no notes yet.</p>
 {% endif %}
 
+{% elif tab == 'tests' %}
+<div class="app-card app-empty">
+    <i class="fas fa-list-check" aria-hidden="true"></i>
+    <h2>Tests are coming soon</h2>
+    <p>The tests of this module will be here. Until then, practise with its assignments.</p>
+</div>
+
+{% else %}
 {% if group.assignments %}
 <section class="app-card">
-    <h2 class="app-section-title">Assignments</h2>
     {% for item in group.assignments %}{% include "course_delivery/_assignment_row.html" with hide_module=True %}{% endfor %}
 </section>
+{% else %}
+<p class="app-card app-muted">This module has no assignments yet.</p>
 {% endif %}
-{% endblock content %}
+{% endif %}
+{% endif %}
+{% endblock %}

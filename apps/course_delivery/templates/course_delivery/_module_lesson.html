@@ -1,0 +1,5 @@
+{# One line of the list beside a lesson. Needs: item with is_done, icon, note, and lesson (the open one) #}
+<a href="{{ item.get_absolute_url }}" class="app-side-lesson" {% if item.kind == lesson.kind and item.pk == lesson.pk %}aria-current="page"{% endif %}>
+    <span class="app-side-mark {% if item.is_done %}is-done{% endif %}"><i class="fas {% if item.is_done %}fa-check{% else %}{{ icon }}{% endif %}" aria-hidden="true"></i></span>
+    <span class="app-side-text"><strong>{{ item.title }}</strong><span class="app-muted">{{ note }}{% if item.is_done %} &middot; Done{% endif %}</span></span>
+</a>

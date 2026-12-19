@@ -1,0 +1,121 @@
+{% extends "admin/base_site.html" %}
+{% load admin_urls %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+    .outline-help { max-width: 62rem; margin: 0 0 1.25rem; color: var(--body-quiet-color); }
+    .outline .module { margin-bottom: 1.75rem; }
+    .outline .module h2 { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .outline .module h2 a { color: inherit; font-size: 0.8125rem; font-weight: normal; text-decoration: underline; }
+    .outline h3 { margin: 0; padding: 0.75rem 0.75rem 0.25rem; color: var(--body-quiet-color); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; }
+    .outline table { width: 100%; }
+    .outline td { vertical-align: middle; }
+    .outline td.outline-about { width: 45%; color: var(--body-quiet-color); }
+    .outline td.outline-action { width: 8.5rem; text-align: right; white-space: nowrap; }
+    .outline .outline-todo { color: var(--error-fg); font-weight: 600; }
+    .outline .outline-add { margin: 0; padding: 0.5rem 0.75rem 0.25rem; }
+    .outline .outline-note { margin: 0; padding: 0.625rem 0.75rem 0; color: var(--body-quiet-color); }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+    &rsaquo; {{ course.name }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="outline">
+    <p class="outline-help">
+        Everything of this course lives in a module. Add a lecture, a note or an assignment inside the module it belongs to.
+        A lecture is a live class (date and join link) or a recorded video. After a live class, add its recording to the same lecture.
+    </p>
+
+    {% for group in groups %}
+    <div class="module" id="module-{{ group.module.pk|default:'none' }}">
+        <h2>
+            {% if group.module %}
+            <span>{{ forloop.counter }}. {{ group.title }}</span>
+            <a href="{% url 'admin:course_delivery_module_change' group.module.pk %}?outline=1">Edit module</a>
+            {% elif has_modules %}
+            <span>Not in a module</span>
+            {% else %}
+            <span>Lessons</span>
+            {% endif %}
+        </h2>
+        {% if not group.module and has_modules %}
+        <p class="outline-note">Students see these under &ldquo;Other&rdquo;. Open each one and choose its module.</p>
+        {% endif %}
+
+        {% if group.sessions or group.module or not has_modules %}
+        <h3>Lectures</h3>
+        {% if group.sessions %}
+        <table>
+            {% for lecture in group.sessions %}
+            {% with state=lecture.state %}
+            <tr>
+                <td><a href="{% url 'admin:course_delivery_coursesession_change' lecture.pk %}?outline=1">{{ lecture.title }}</a></td>
+                <td class="outline-about">{% if state == 'Needs recording' %}<span class="outline-todo">Needs recording</span>{% else %}{{ state }}{% endif %}{% if lecture.start_time %} &middot; {{ lecture.start_time|date:"D j M Y, g:i A" }}{% endif %}</td>
+                <td class="outline-action">
+                    {% if state == 'Needs recording' %}
+                    <a href="{% url 'admin:course_delivery_coursesession_change' lecture.pk %}?outline=1#id_recording_url">Add recording</a>
+                    {% else %}
+                    <a href="{% url 'admin:course_delivery_coursesession_change' lecture.pk %}?outline=1">Edit</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+        </table>
+        {% endif %}
+        {% if group.module or not has_modules %}
+        <p class="outline-add"><a class="addlink" href="{% url 'admin:course_delivery_coursesession_add' %}?{% if group.module %}module={{ group.module.pk }}{% else %}product={{ course.pk }}{% endif %}&amp;outline=1">Add lecture</a></p>
+        {% endif %}
+        {% endif %}
+
+        {% if group.resources or group.module or not has_modules %}
+        <h3>Notes and files</h3>
+        {% if group.resources %}
+        <table>
+            {% for note in group.resources %}
+            <tr>
+                <td><a href="{% url 'admin:course_delivery_courseresource_change' note.pk %}?outline=1">{{ note.title }}</a></td>
+                <td class="outline-about">{{ note.kind_label }}{% if note.session %} &middot; for {{ note.session.title }}{% endif %}{% if note.file_upload %} &middot; {% if note.allow_download %}download allowed{% else %}view only{% endif %}{% endif %}</td>
+                <td class="outline-action"><a href="{% url 'admin:course_delivery_courseresource_change' note.pk %}?outline=1">Edit</a></td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% endif %}
+        {% if group.module or not has_modules %}
+        <p class="outline-add"><a class="addlink" href="{% url 'admin:course_delivery_courseresource_add' %}?{% if group.module %}module={{ group.module.pk }}{% else %}product={{ course.pk }}{% endif %}&amp;outline=1">Add note or file</a></p>
+        {% endif %}
+        {% endif %}
+
+        {% if group.assignments or group.module or not has_modules %}
+        <h3>Assignments</h3>
+        {% if group.assignments %}
+        <table>
+            {% for assignment in group.assignments %}
+            <tr>
+                <td><a href="{% url 'admin:course_delivery_assignment_change' assignment.pk %}?outline=1">{{ assignment.title }}</a></td>
+                <td class="outline-about">{% if assignment.due_date %}Due {{ assignment.due_date|date:"D j M Y, g:i A" }}{% else %}No due date{% endif %} &middot; {{ assignment.max_marks }} marks</td>
+                <td class="outline-action"><a href="{% url 'admin:course_delivery_assignment_change' assignment.pk %}?outline=1">Edit</a></td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% endif %}
+        {% if group.module or not has_modules %}
+        <p class="outline-add"><a class="addlink" href="{% url 'admin:course_delivery_assignment_add' %}?{% if group.module %}module={{ group.module.pk }}{% else %}product={{ course.pk }}{% endif %}&amp;outline=1">Add assignment</a></p>
+        {% endif %}
+        {% endif %}
+    </div>
+    {% empty %}
+    <p class="outline-help">This course has no modules yet. Start with the first module, for example &ldquo;Getting Started&rdquo;.</p>
+    {% endfor %}
+
+    <p><a class="addlink" href="{% url 'admin:course_delivery_module_add' %}?product={{ course.pk }}&amp;outline=1">Add module</a></p>
+</div>
+{% endblock %}

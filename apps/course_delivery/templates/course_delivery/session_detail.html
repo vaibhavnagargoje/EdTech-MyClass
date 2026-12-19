@@ -1,41 +1,53 @@
-{% extends "dashboard/core_base.html" %}
+{% extends "course_delivery/lesson_base.html" %}
 
-{% block title %}{{ session.title }}{% endblock title %}
+{% block meta %}
+<span class="app-badge {% if session.status == 'Live' %}is-red{% elif session.status == 'Upcoming' %}is-blue{% endif %}">{% if session.status == 'Live' %}Live now{% elif session.status == 'Upcoming' %}Upcoming{% elif session.start_time %}Finished{% else %}Recorded lecture{% endif %}</span>
+{% if session.start_time %}<span>{{ session.start_time|date:"l, j F Y" }}, {{ session.start_time|date:"g:i A" }} to {{ session.end_time|date:"g:i A" }}</span>{% endif %}
+{% endblock %}
 
-{% block content %}
-{% include "course_delivery/_back_link.html" with item=session %}
+{% block lesson %}
+{% if session.has_recording %}
+{% include "course_delivery/_video.html" with item=session %}
 
-<div class="app-card {% if session.status == 'Live' %}is-live{% endif %}">
-    <span class="app-badge {% if session.status == 'Live' %}is-red{% endif %}">{% if session.status == 'Live' %}Live now{% elif session.status == 'Upcoming' %}Upcoming{% else %}Finished{% endif %}</span>
-    <h1 class="app-title" style="margin-top:.75rem;">{{ session.title }}</h1>
-    <p class="app-subtitle">{{ session.start_time|date:"l, j F Y" }}, {{ session.start_time|date:"g:i A" }} to {{ session.end_time|date:"g:i A" }}</p>
-
-    {% if session.embed_url %}
-    {% include "course_delivery/_video.html" with url=session.embed_url title=session.title %}
-    {% endif %}
-
-    {% if session.description %}<div class="app-text" style="margin-top:1.25rem;">{{ session.description|urlize }}</div>{% endif %}
-
-    <div style="margin-top:1.5rem;">
-        {% if session.status != 'Completed' %}
-        <a href="{{ session.meeting_link }}" target="_blank" rel="noopener" class="mc-btn mc-btn-primary"><i class="fas fa-video" aria-hidden="true"></i> {% if session.status == 'Live' %}Join class{% else %}Open class link{% endif %}</a>
-        <p class="app-muted" style="margin:.875rem 0 0;">On {{ session.get_meeting_platform_display }}{% if session.meeting_password %}. Password: <strong>{{ session.meeting_password }}</strong>{% endif %}</p>
-        {% elif session.has_recording %}
-        {% if not session.embed_url %}
-        <a href="{{ session.recording_url }}" target="_blank" rel="noopener" class="mc-btn mc-btn-primary"><i class="fas fa-play" aria-hidden="true"></i> Watch recording</a>
-        {% endif %}
-        {% url 'dashboard:course_delivery:session_done' session.id as done_url %}
-        {% include "course_delivery/_done_button.html" %}
-        {% else %}
-        <p class="app-muted" style="margin:0;">This class is over. The recording is not available yet.</p>
-        {% endif %}
-    </div>
+{% elif session.status == 'Completed' %}
+<div class="app-card app-empty">
+    <i class="fas fa-film" aria-hidden="true"></i>
+    <h2>This class is over</h2>
+    <p>The recording is not available yet. You will find it here as soon as your teacher adds it.</p>
 </div>
 
+{% else %}
+<div class="app-card app-empty {% if session.status == 'Live' %}is-live{% endif %}">
+    <i class="fas fa-video" aria-hidden="true"></i>
+    <h2>{% if session.status == 'Live' %}Your class is live now{% else %}Your class starts on {{ session.start_time|date:"j F" }} at {{ session.start_time|date:"g:i A" }}{% endif %}</h2>
+    {% if session.meeting_link %}
+    <p>On {{ session.get_meeting_platform_display }}{% if session.meeting_password %}. Password: <strong>{{ session.meeting_password }}</strong>{% endif %}</p>
+    <a href="{{ session.meeting_link }}" target="_blank" rel="noopener" class="mc-btn mc-btn-primary"><i class="fas fa-video" aria-hidden="true"></i> {% if session.status == 'Live' %}Join class{% else %}Open class link{% endif %}</a>
+    {% else %}
+    <p>The link to join will be added here before the class starts.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if session.description or session.has_recording %}
+<div class="app-card">
+    {% if session.description %}<div class="app-text">{{ session.description|urlize }}</div>{% endif %}
+    {% if session.has_recording %}
+    {% if session.allow_download and session.recording_file %}
+    <p class="app-download"><a href="{{ session.recording_file.url }}" download class="mc-btn mc-btn-ghost mc-btn-sm"><i class="fas fa-download" aria-hidden="true"></i> Download video</a></p>
+    {% endif %}
+    {% url 'dashboard:course_delivery:session_done' session.id as done_url %}
+    {% include "course_delivery/_done_button.html" %}
+    {% endif %}
+</div>
+{% endif %}
+
 {% if notes %}
-<section class="app-card">
-    <h2 class="app-section-title">Notes and files for this class</h2>
-    {% for item in notes %}{% include "course_delivery/_material_row.html" with hide_class=True %}{% endfor %}
+<section>
+    <h2 class="app-section-title">Notes and files for this lecture</h2>
+    <div class="app-note-grid">
+        {% for item in notes %}{% include "course_delivery/_note_card.html" with hide_class=True %}{% endfor %}
+    </div>
 </section>
 {% endif %}
-{% endblock content %}
+{% endblock %}

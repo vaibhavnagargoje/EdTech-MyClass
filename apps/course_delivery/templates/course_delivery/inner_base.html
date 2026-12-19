@@ -1,0 +1,15 @@
+{% extends "dashboard/core_base.html" %}
+{# A page you open from a course: a module, a lesson or the schedule. It has a way back, a title and nothing above them. #}
+
+{% block content %}
+<header class="app-page-head">
+    <a href="{% block back_url %}{% url 'dashboard:dashboard' %}{% endblock %}" class="app-page-back" aria-label="Back"><i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+    <div class="app-page-head-text">
+        <nav class="app-crumbs" aria-label="You are in">{% block crumbs %}<a href="{% url 'dashboard:dashboard' %}">My Learning</a>{% endblock %}</nav>
+        <h1 class="app-title">{% block heading %}{% endblock %}</h1>
+        <div class="app-page-meta">{% block meta %}{% endblock %}</div>
+    </div>
+    {% block head_side %}{% endblock %}
+</header>
+{% block body %}{% endblock %}
+{% endblock content %}

@@ -1,6 +1,0 @@
-{# Back to the module of a lesson, or to the course. Needs: item, product #}
-{% if item.module %}
-<a href="{{ item.module.get_absolute_url }}" class="app-link app-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ item.module.title }}</a>
-{% else %}
-<a href="{% url 'dashboard:dashboard' %}?course={{ product.id }}" class="app-link app-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ product.name }}</a>
-{% endif %}
